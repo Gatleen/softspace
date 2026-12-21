@@ -43,3 +43,23 @@
 ## Not changed (on purpose)
 - Supabase schema, tables and columns, auth flow, the Jira function and the service worker logic.
 - No new backend. New persistence is device-local (localStorage) and listed in the README.
+
+## Update 2: more games, more prompts, Learning fix
+
+### New games in the Cozy Arcade
+- **Little Leap** (platformer): three levels (Sunny Meadow, Blossom Garden, Starry Night) with strawberries, mushroom springs, stompable snails, spikes and one-way cloud platforms. Coyote time, jump buffering and variable jump height make it forgiving. Best times and berries are saved; levels unlock in order. Keyboard and touch controls. A solver bot (`tools/levels/`) verified that every level can be finished and all 42 strawberries collected using the real game physics.
+- **Pixel Snake**: Chill / Normal / Zoomy speeds, fence or wrap-around edges, snacks drawn from the pixel collection, best score per mode. Keyboard, swipe and an on-screen D-pad. Pauses when the tab is hidden.
+- **Snakes & Ladders**: 2–4 players, each played by you, a friend or Lumi. Animated dice, hop-by-hop movement, ladder climbs and snake slides, an extra roll on a six, an exact-100 finish, a move log, and a saved game you can return to.
+- **Tic-Tac-Toe**: against Lumi (Easy / Medium / Hard, and Hard is unbeatable) or two players, with four pixel piece sets, a saved scoreboard and keyboard play.
+- The arcade remembers the last game you played. The bigger games load on demand.
+- New badges: Tic-Tac-Pro, Ladder Climber, Snake Charmer, Platform Hopper.
+- New pixel art: snake, ladder, flag, apple, spike, tic-tac-toe board (120 icons in total).
+
+### Journaling Dice
+- **100 prompts** in 10 categories (Gratitude, Self-care, Reflection, Growth, Dreams & goals, Memories, Creativity, Relationships, Fun & silly, Work & study).
+- A shuffle bag means no repeats until you've seen every prompt in a category. Favourite prompts get their own category.
+- **Write it** opens the Journal with a new page titled with the prompt.
+
+### Learning page
+- Supabase errors now explain what's wrong in plain words (missing table, missing column, permissions or offline), with fix steps and a Try again button, instead of a raw "Supabase error".
+- `supabase/learning_schema.sql` creates or repairs the three Learning tables (`learning_projects`, `learning_subtasks`, `daily_logs`), adds any missing columns without touching existing data, and sets access rules. It's safe to run more than once, and it was tested on Postgres 16 against an empty database and against half-built tables.

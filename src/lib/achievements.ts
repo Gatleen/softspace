@@ -24,6 +24,7 @@ export const BADGE_PIXEL: Record<string, PixelIconName> = {
   "crate-digger": "ui_music",
   "early-bird": "chick", "night-owl": "owl", "consistent": "heart",
   "match-master": "crystal_ball", "deck-collector": "yarn_ball",
+  "tic-tac-pro": "ui_tictactoe", "ladder-climber": "ladder", "snake-charmer": "snake", "platform-hopper": "flag",
 };
 export const badgePixelIcon = (id: string): PixelIconName => BADGE_PIXEL[id] ?? "sparkle";
 
@@ -61,6 +62,10 @@ export const BADGES: Badge[] = [
   { id: "storyteller", name: "Storyteller", desc: "Roll a Journaling Dice prompt", icon: "🎲" },
   { id: "match-master", name: "Match Master", desc: "Win Sticker Match on Hard", icon: "🔮" },
   { id: "deck-collector", name: "Deck Collector", desc: "Win Sticker Match with 5 different decks", icon: "🧶" },
+  { id: "tic-tac-pro", name: "Tic-Tac-Pro", desc: "Beat Lumi at Tic-Tac-Toe", icon: "⭕" },
+  { id: "ladder-climber", name: "Ladder Climber", desc: "Win a game of Snakes & Ladders", icon: "🪜" },
+  { id: "snake-charmer", name: "Snake Charmer", desc: "Score 15 or more in Pixel Snake", icon: "🐍" },
+  { id: "platform-hopper", name: "Platform Hopper", desc: "Finish every level of Little Leap", icon: "🚩" },
   // Reminders
   { id: "reminder-set", name: "Reminder Set", desc: "Create your first reminder", icon: "⏰" },
   { id: "right-on-time", name: "Right on Time", desc: "Have a reminder fire", icon: "⏱️" },
@@ -193,7 +198,9 @@ export const recordCompanionViewed = async (name: string) => {
   await saveRow(row);
 };
 
-export const recordGameWon = async (game: "memory" | "dice", opts: { difficulty?: string; deck?: string } = {}) => {
+export type ArcadeGame = "memory" | "dice" | "tictactoe" | "snakes-ladders" | "snake" | "platformer";
+
+export const recordGameWon = async (game: ArcadeGame, opts: { difficulty?: string; deck?: string; score?: number; allLevels?: boolean } = {}) => {
   const row = await loadRow();
   if (game === "memory") {
     unlock(row, "card-shark");
@@ -205,6 +212,10 @@ export const recordGameWon = async (game: "memory" | "dice", opts: { difficulty?
     }
   }
   if (game === "dice") unlock(row, "storyteller");
+  if (game === "tictactoe") unlock(row, "tic-tac-pro");
+  if (game === "snakes-ladders") unlock(row, "ladder-climber");
+  if (game === "snake" && (opts.score ?? 0) >= 15) unlock(row, "snake-charmer");
+  if (game === "platformer" && opts.allLevels) unlock(row, "platform-hopper");
   await saveRow(row);
 };
 

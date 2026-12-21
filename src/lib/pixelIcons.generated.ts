@@ -118,6 +118,12 @@ export const PIXEL_ICONS = {
   ui_check: { col: 3, row: 9, tags: ["ui"] },
   ui_card_back: { col: 4, row: 9, tags: ["ui"] },
   ui_dice: { col: 5, row: 9, tags: ["ui"] },
+  snake: { col: 6, row: 9, tags: ["arcade", "garden"] },
+  ladder: { col: 7, row: 9, tags: ["arcade"] },
+  flag: { col: 8, row: 9, tags: ["arcade"] },
+  apple: { col: 9, row: 9, tags: ["arcade", "sweet"] },
+  ui_tictactoe: { col: 10, row: 9, tags: ["ui", "arcade"] },
+  spike: { col: 11, row: 9, tags: ["arcade"] },
 } as const;
 
 export type PixelIconName = keyof typeof PIXEL_ICONS;

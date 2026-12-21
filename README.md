@@ -68,3 +68,8 @@ refresh now persist **on the device** (localStorage):
 | `softspace_entered` (session) | Skip the intro after a refresh in the same tab |
 
 See [`docs/REDESIGN.md`](docs/REDESIGN.md) for the full list of changes.
+
+### Games, prompts and the Learning database (update 2)
+- The Cozy Arcade has six games: Sticker Match, Little Leap (platformer), Pixel Snake, Snakes & Ladders, Tic-Tac-Toe and Journaling Dice (100 prompts).
+- **Learning page error?** Open Supabase → SQL Editor, paste in `supabase/learning_schema.sql` and press Run. The script creates or repairs the Learning tables without deleting data, and it's safe to run more than once.
+- Platformer levels are written as text maps in `tools/levels/levels.py`. See `tools/levels/README.md` to regenerate them and to run the solver check.

@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
-import icons_a, icons_b, icons_c, icons_d, icons_e  # noqa: E401,F401  (registers icons)
+import icons_a, icons_b, icons_c, icons_d, icons_e, icons_f  # noqa: E401,F401  (registers icons)
 from icons_a import ICONS
 
 COLS = 12

@@ -6,6 +6,8 @@ import {
 import { supabase } from "../lib/supabase";
 import SectionHeader from "./ui/SectionHeader";
 import SoftSpaceCard from "./ui/SoftSpaceCard";
+import DbErrorPanel from "./ui/DbErrorPanel";
+import { explainDbError, type DbProblem } from "../lib/dbErrors";
 import { recordLearningState } from "../lib/achievements";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -151,10 +153,11 @@ const LearningTracker = () => {
   const [projects, setProjects]   = useState<Project[]>([]);
   const [logs, setLogs]           = useState<DailyLog[]>([]);
   const [loading, setLoading]     = useState(true);
-  const [error, setError]         = useState("");
+  const [problem, setProblem]     = useState<DbProblem | null>(null);
 
   const [form, setForm]           = useState(emptyForm);
   const [formError, setFormError] = useState("");
+  const [formProblem, setFormProblem] = useState<DbProblem | null>(null);
   const [showForm, setShowForm]   = useState(false);
 
   const [expanded, setExpanded]   = useState<Record<string, boolean>>({});
@@ -167,17 +170,28 @@ const LearningTracker = () => {
   const [logText, setLogText]   = useState("");
   const [logDate, setLogDate]   = useState(new Date().toISOString().split("T")[0]);
   const [logError, setLogError] = useState("");
-
-  useEffect(() => { fetchAll(); }, []);
+  const [logProblem, setLogProblem] = useState<DbProblem | null>(null);
 
   const fetchAll = async () => {
     setLoading(true);
+    setProblem(null);
     const [projRes, subtaskRes, logRes] = await Promise.all([
       supabase.from("learning_projects").select("*").order("created_at", { ascending: false }),
       supabase.from("learning_subtasks").select("*").order("created_at", { ascending: true }),
       supabase.from("daily_logs").select("*").order("date", { ascending: false }),
     ]);
-    if (projRes.error) { setError(projRes.error.message); setLoading(false); return; }
+    // Any of the three tables can be missing or blocked — report the first problem clearly
+    const failed = [
+      { res: projRes, table: "learning_projects" },
+      { res: subtaskRes, table: "learning_subtasks" },
+      { res: logRes, table: "daily_logs" },
+    ].find((x) => x.res.error);
+    if (failed) {
+      console.warn("learning load:", failed.table, failed.res.error);
+      setProblem(explainDbError(failed.res.error, failed.table));
+      setLoading(false);
+      return;
+    }
     const subtasks: Subtask[] = subtaskRes.data || [];
     const projs: Project[] = (projRes.data || []).map((p) => ({
       ...p,
@@ -188,9 +202,14 @@ const LearningTracker = () => {
     setLoading(false);
   };
 
+  // Load once on mount (a data fetch, so setting state here is intended)
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { fetchAll(); }, []);
+
   // ─── Project actions ────────────────────────────────────────────────────────
   const addProject = async () => {
     setFormError("");
+    setFormProblem(null);
     if (!form.title.trim()) { setFormError("Please enter a title."); return; }
     const payload = {
       title:           form.title.trim(),
@@ -205,7 +224,7 @@ const LearningTracker = () => {
       certificate:     false,
     };
     const { data, error } = await supabase.from("learning_projects").insert(payload).select().single();
-    if (error) { setFormError(`Supabase error: ${error.message}`); return; }
+    if (error) { console.warn("add project:", error); setFormProblem(explainDbError(error, "learning_projects")); return; }
     setProjects((prev) => [{ ...data, subtasks: [] }, ...prev]);
     setForm(emptyForm);
     setShowForm(false);
@@ -251,7 +270,7 @@ const LearningTracker = () => {
     if (!text) return;
     const { data, error } = await supabase.from("learning_subtasks")
       .insert({ project_id: projectId, text, completed: false }).select().single();
-    if (error || !data) return;
+    if (error || !data) { if (error) { console.warn("add subtask:", error); setProblem(explainDbError(error, "learning_subtasks")); } return; }
     setProjects((prev) => prev.map((p) =>
       p.id === projectId ? { ...p, subtasks: [...(p.subtasks || []), data] } : p
     ));
@@ -280,10 +299,11 @@ const LearningTracker = () => {
   // ─── Daily log actions ──────────────────────────────────────────────────────
   const addLog = async () => {
     setLogError("");
+    setLogProblem(null);
     if (!logText.trim()) { setLogError("Write something you learned first!"); return; }
     const { data, error } = await supabase.from("daily_logs")
       .insert({ date: logDate, content: logText.trim() }).select().single();
-    if (error) { setLogError(`Supabase error: ${error.message}`); return; }
+    if (error) { console.warn("add log:", error); setLogProblem(explainDbError(error, "daily_logs")); return; }
     setLogs((prev) => [data, ...prev]);
     setLogText("");
   };
@@ -296,15 +316,11 @@ const LearningTracker = () => {
   // ─── Render ──────────────────────────────────────────────────────────────────
   if (loading) return (
     <Box textAlign="center" py={20}>
-      <Text fontFamily="var(--ss-font-display)" fontSize="22px" color="var(--ss-pink-ink)">Loading your study nook...</Text>
+      <Text fontFamily="var(--ss-font-display)" fontSize="22px" color="var(--ss-ink-2)">Loading your study nook…</Text>
     </Box>
   );
 
-  if (error) return (
-    <Box p={6} bg="var(--ss-pink-50)" borderRadius="20px" border="2px solid" borderColor="var(--ss-line)">
-      <Text color="var(--ss-pink-ink)" fontWeight="700">Supabase error: {error}</Text>
-    </Box>
-  );
+  if (problem) return <DbErrorPanel problem={problem} onRetry={fetchAll} />;
 
   const projectCount    = projects.length;
   const totalHoursNum    = projects.reduce((sum, p) => sum + (p.hours_spent || 0), 0);
@@ -434,11 +450,8 @@ const LearningTracker = () => {
                 </Box>
               </Box>
 
-              {formError && (
-                <Box mt="14px" px="14px" py="10px" bg="var(--ss-pink-50)" borderRadius="12px" border="2px solid var(--ss-line)">
-                  <Text fontSize="sm" color="var(--ss-pink-ink)" fontWeight="700">{formError}</Text>
-                </Box>
-              )}
+              {formError && <div className="ss-alert ss-alert--error" role="alert" style={{ marginTop: 14 }}>{formError}</div>}
+              {formProblem && <div style={{ marginTop: 14 }}><DbErrorPanel problem={formProblem} /></div>}
 
               <Button mt="16px" onClick={addProject}
                 style={{
@@ -658,11 +671,8 @@ const LearningTracker = () => {
                   color: "var(--ss-ink)", resize: "none",
                 }}
               />
-              {logError && (
-                <Box px="14px" py="10px" bg="var(--ss-pink-50)" borderRadius="12px" border="2px solid var(--ss-line)">
-                  <Text fontSize="sm" color="var(--ss-pink-ink)" fontWeight="700">{logError}</Text>
-                </Box>
-              )}
+              {logError && <div className="ss-alert ss-alert--error" role="alert">{logError}</div>}
+              {logProblem && <DbErrorPanel problem={logProblem} compact />}
               <Button onClick={addLog}
                 style={{
                   background: "var(--ss-pink)", border: "2.5px solid white",

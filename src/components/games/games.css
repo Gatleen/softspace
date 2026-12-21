@@ -2,7 +2,7 @@
 .ss-arcade { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; align-items: start; }
 @media (max-width: 1100px) { .ss-arcade { grid-template-columns: 1fr; } }
 .ss-arcade__list { display: flex; flex-direction: column; gap: 12px; }
-@media (max-width: 1100px) { .ss-arcade__list { flex-direction: row; flex-wrap: wrap; } .ss-arcade__list > * { flex: 1 1 220px; } }
+@media (max-width: 1100px) { .ss-arcade__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; } .ss-gametile { padding: 10px 12px; } }
 .ss-gametile {
   display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; cursor: pointer;
   background: var(--ss-paper); border: 2px solid var(--ss-line-2); border-radius: var(--ss-r-lg); box-shadow: var(--ss-shadow);
@@ -119,3 +119,6 @@
 .ss-dice__prompt { width: 100%; max-width: 520px; padding: 18px 20px; border-radius: var(--ss-r-lg); background: var(--ss-paper-2); border: 2px dashed var(--ss-line-2); text-align: center; animation: ss-pop-in var(--ss-dur-3) var(--ss-ease) both; }
 .ss-dice__prompt h4 { margin: 0 0 6px; font-family: var(--ss-font-display); font-weight: 400; font-size: 20px; color: var(--ss-ink-3); }
 .ss-dice__prompt p { margin: 0; font-size: 19px; font-weight: 800; color: var(--ss-ink); line-height: 1.35; }
+.ss-dice__cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 720px; }
+.ss-dice__count { font-size: 12.5px; font-weight: 800; color: var(--ss-ink-3); }
+.ss-dice__btn:disabled { opacity: .5; cursor: not-allowed; }

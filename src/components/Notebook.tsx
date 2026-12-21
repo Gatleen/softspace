@@ -9,6 +9,7 @@ import EmptyState from "./ui/EmptyState";
 import Modal from "./ui/Modal";
 import PixelIcon from "./ui/PixelIcon";
 import "./notebook.css";
+import { JOURNAL_PROMPT_KEY } from "../lib/journalPrompts";
 import { recordJournalEntryCount } from "../lib/achievements";
 import { supabase } from "../lib/supabase";
 
@@ -123,6 +124,19 @@ const Notebook = () => {
         createdAt: new Date(e.created_at).getTime(),
         attachments: attachmentsByEntry.get(e.id) ?? [],
       }));
+      // A prompt sent from the Journaling Dice ("Write it") starts a fresh page
+      let pending: string | null = null;
+      try { pending = sessionStorage.getItem(JOURNAL_PROMPT_KEY); sessionStorage.removeItem(JOURNAL_PROMPT_KEY); } catch { /* ignore */ }
+      if (pending) {
+        const id = crypto.randomUUID();
+        const fresh: NoteEntry = { id, title: pending, content: "", createdAt: new Date().getTime(), attachments: [] };
+        setEntries([fresh, ...loaded]);
+        setSelectedId(id);
+        recordJournalEntryCount(loaded.length + 1);
+        supabase.from("journal_entries").insert({ id, title: pending, content: "" })
+          .then(({ error }) => { if (error) console.warn("addEntry (prompt):", error); });
+        return;
+      }
       setEntries(loaded);
       if (loaded.length > 0) setSelectedId(loaded[0].id);
     })();
