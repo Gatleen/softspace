@@ -1,0 +1,20 @@
+.ss-turntable { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.ss-vinyl-wrap { position: relative; width: min(64%, 200px); aspect-ratio: 1; }
+.ss-vinyl-glow { position: absolute; inset: -10%; border-radius: 50%; filter: blur(16px); }
+.ss-vinyl {
+  position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--ss-line-ink);
+  background: repeating-radial-gradient(circle at center, #3A2E36 0 5px, #4A3D47 5px 6px, #3A2E36 6px 11px, #2F252C 11px 12px);
+  box-shadow: 0 5px 0 var(--ss-line-ink); animation: ss-spin 5s linear infinite;
+}
+.ss-vinyl::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 120deg, rgba(255,255,255,.08), transparent 60deg, rgba(255,255,255,.05) 180deg, transparent 240deg); }
+.ss-vinyl__label { position: absolute; width: 42%; height: 42%; top: 50%; left: 50%; transform: translate(-50%,-50%); border-radius: 50%; overflow: hidden; border: 3px solid var(--ss-paper); z-index: 1; }
+.ss-vinyl__label img { width: 100%; height: 100%; object-fit: cover; }
+.ss-vinyl__spindle { position: absolute; width: 6%; height: 6%; top: 50%; left: 50%; transform: translate(-50%,-50%); border-radius: 50%; background: var(--ss-paper); z-index: 2; border: 1.5px solid var(--ss-line-ink); }
+.ss-tonearm { position: absolute; top: 2%; right: 4%; width: 7px; height: 42%; background: var(--ss-cocoa); border: 2px solid var(--ss-line-ink); border-radius: 6px; transform-origin: top center; transform: rotate(26deg); z-index: 3; }
+.ss-tonearm::before { content: ""; position: absolute; top: -8px; left: 50%; width: 18px; height: 18px; transform: translateX(-50%); border-radius: 50%; background: var(--ss-yellow); border: 2px solid var(--ss-line-ink); }
+.ss-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+.ss-dots button { width: 10px; height: 10px; padding: 0; border-radius: 3px; border: 1.5px solid var(--ss-line-ink); background: var(--ss-paper); cursor: pointer; transition: transform var(--ss-dur-1); }
+.ss-dots button[aria-selected="true"] { background: var(--ss-lavender-deep); transform: scale(1.25); }
+.ss-embed { margin-top: 14px; border-radius: var(--ss-r-md); overflow: hidden; border: 2px solid var(--ss-line-2); background: var(--ss-bg-2); min-height: 80px; }
+.ss-hint { margin: 6px 0 12px; text-align: center; font-size: 12px; font-weight: 700; color: var(--ss-ink-3); }
+.ss-inset { padding: 12px; border-radius: var(--ss-r-md); border: 2px dashed var(--ss-line-2); background: var(--ss-paper-2); }

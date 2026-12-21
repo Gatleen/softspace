@@ -1,9 +1,14 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type ChangeEvent, type PointerEvent as RPointerEvent } from "react";
 import { Box, Input, Textarea, Text, IconButton, Image } from "@chakra-ui/react";
 import { Trash2, X, ArrowLeft } from "lucide-react";
 import stickerPacks from "../data/stickerPacks.json";
 import SoftSpaceCard from "./ui/SoftSpaceCard";
 import SectionHeader from "./ui/SectionHeader";
+import SoftButton from "./ui/SoftButton";
+import EmptyState from "./ui/EmptyState";
+import Modal from "./ui/Modal";
+import PixelIcon from "./ui/PixelIcon";
+import "./notebook.css";
 import { recordJournalEntryCount } from "../lib/achievements";
 import { supabase } from "../lib/supabase";
 
@@ -32,6 +37,8 @@ const Notebook = () => {
   const [entries, setEntries] = useState<NoteEntry[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "pending" | "saved">("idle");
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
   // 🖱️ Interaction State
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -60,7 +67,7 @@ const Notebook = () => {
     pendingSaveRef.current = null;
     if (!pending) return;
     supabase.from("journal_entries").update(pending.updates).eq("id", pending.id)
-      .then(({ error }) => { if (error) console.warn("save entry:", error); });
+      .then(({ error }) => { if (error) console.warn("save entry:", error); else setSaveState("saved"); });
   };
 
   const scheduleTextSave = (entryId: string, field: "title" | "content", value: string) => {
@@ -70,6 +77,7 @@ const Notebook = () => {
       updates: { ...pendingSaveRef.current?.updates, [field]: value },
     };
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    setSaveState("pending");
     saveTimerRef.current = setTimeout(flushPendingSave, 800);
   };
 
@@ -145,7 +153,7 @@ const Notebook = () => {
       setResizingId(null);
     };
 
-    const handleGlobalMouseMove = (e: MouseEvent) => {
+    const handleGlobalMouseMove = (e: PointerEvent) => {
       if (!paperRef.current) return;
       const paperRect = paperRef.current.getBoundingClientRect();
 
@@ -166,12 +174,12 @@ const Notebook = () => {
     };
 
     if (draggingId || resizingId) {
-      window.addEventListener("mousemove", handleGlobalMouseMove);
-      window.addEventListener("mouseup", handleGlobalMouseUp);
+      window.addEventListener("pointermove", handleGlobalMouseMove);
+      window.addEventListener("pointerup", handleGlobalMouseUp);
     }
     return () => {
-      window.removeEventListener("mousemove", handleGlobalMouseMove);
-      window.removeEventListener("mouseup", handleGlobalMouseUp);
+      window.removeEventListener("pointermove", handleGlobalMouseMove);
+      window.removeEventListener("pointerup", handleGlobalMouseUp);
     };
   }, [draggingId, resizingId, dragOffset, entries, selectedId]);
 
@@ -232,7 +240,7 @@ const Notebook = () => {
     }).then(({ error }) => { if (error) console.warn("addAttachment:", error); });
   };
 
-  const handleDragStart = (e: React.MouseEvent, att: Attachment) => {
+  const handleDragStart = (e: RPointerEvent, att: Attachment) => {
     e.preventDefault();
     if (paperRef.current) {
       const paperRect = paperRef.current.getBoundingClientRect();
@@ -244,7 +252,7 @@ const Notebook = () => {
     }
   };
 
-  const handleResizeStart = (e: React.MouseEvent, attId: string) => {
+  const handleResizeStart = (e: RPointerEvent, attId: string) => {
     e.preventDefault();
     e.stopPropagation();
     setResizingId(attId);
@@ -272,7 +280,7 @@ const Notebook = () => {
       .then(({ error }) => { if (error) console.warn("addEntry:", error); });
   };
 
-  const updateEntry = (field: keyof NoteEntry, value: any) => {
+  const updateEntry = <K extends keyof NoteEntry>(field: K, value: NoteEntry[K]) => {
     if (!selectedId) return;
     setEntries(
       entries.map((ent) =>
@@ -301,7 +309,7 @@ const Notebook = () => {
     }
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
@@ -310,49 +318,22 @@ const Notebook = () => {
     }
   };
 
-  const pillBase = {
-    borderRadius: "999px",
-    fontFamily: "'Jersey 25', cursive",
-    fontSize: "16px",
-    cursor: "pointer",
-    padding: "8px 18px",
-  } as const;
 
   return (
     <Box w="100%">
       <SectionHeader
-        title="My Journal"
-        meta={`${entries.length} ${entries.length === 1 ? "entry" : "entries"} · saved to the cloud`}
+        title="Pages" icon="closed_journal"
+        meta={`${entries.length} ${entries.length === 1 ? "page" : "pages"} · ${saveState === "pending" ? "saving…" : "saved to the cloud"}`}
       />
 
       <Box display="flex" gap="22px" alignItems="flex-start" flexWrap="wrap">
         {/* 1️⃣ LEFT SIDEBAR — Entries */}
         <Box w={{ base: "100%", lg: "300px" }} flexShrink={0}>
-          <SoftSpaceCard icon="/icons/Notebook.png" title="Entries" subtitle="Newest first">
-            <Box
-              as="button"
-              onClick={addEntry}
-              w="100%"
-              border="2px dashed #FFC8DE"
-              borderRadius="14px"
-              padding="11px 14px"
-              textAlign="center"
-              fontSize="12.5px"
-              fontWeight="800"
-              color="#F27DAB"
-              bg="transparent"
-              cursor="pointer"
-              mb="12px"
-            >
-              + New Entry
-            </Box>
+          <SoftSpaceCard icon="ui_journal" tone="pink" title="Pages" subtitle="Newest first">
+            <SoftButton icon="ui_plus" size="sm" block onClick={addEntry} style={{ marginBottom: 12 }}>New page</SoftButton>
 
             <Box display="flex" flexDirection="column" gap="10px">
-              {entries.length === 0 && (
-                <Text fontSize="11.5px" fontWeight="600" color="#C2AECF" textAlign="center">
-                  No entries yet ✧
-                </Text>
-              )}
+              {entries.length === 0 && <EmptyState icon="closed_journal" size={32} title="No pages yet" text="Your first page is one tap away." />}
               {entries.map((ent) => {
                 const isSelected = selectedId === ent.id;
                 const preview = ent.content.trim()
@@ -361,33 +342,38 @@ const Notebook = () => {
                 return (
                   <Box
                     key={ent.id}
+                    as="button"
+                    textAlign="left"
+                    w="100%"
+                    aria-current={isSelected || undefined}
                     onClick={() => selectEntry(ent.id)}
                     cursor="pointer"
                     padding="13px 14px"
                     borderRadius="16px"
-                    bg={isSelected ? "#FFF0F6" : "#FFF9FC"}
+                    bg={isSelected ? "var(--ss-pink-50)" : "var(--ss-paper-2)"}
                     border="2px solid"
-                    borderColor={isSelected ? "#F27DAB" : "#FFE9F1"}
+                    borderColor={isSelected ? "var(--ss-line-ink)" : "var(--ss-line)"}
+                    boxShadow={isSelected ? "0 3px 0 var(--ss-line-ink)" : "none"}
                   >
                     <Box display="flex" alignItems="baseline" justifyContent="space-between" gap="8px">
                       <Text
                         fontSize="13.5px"
                         fontWeight="800"
-                        color="#C0577E"
+                        color="var(--ss-ink)"
                         overflow="hidden"
                         textOverflow="ellipsis"
                         whiteSpace="nowrap"
                       >
                         {ent.title || "Untitled"}
                       </Text>
-                      <Text fontSize="10px" fontWeight="700" color="#C2AECF" flexShrink={0}>
+                      <Text fontSize="10px" fontWeight="700" color="var(--ss-ink-4)" flexShrink={0}>
                         {fmtDate(ent.createdAt)}
                       </Text>
                     </Box>
                     <Text
                       fontSize="11.5px"
                       fontWeight="600"
-                      color="#A08B9B"
+                      color="var(--ss-ink-3)"
                       mt="4px"
                       overflow="hidden"
                       textOverflow="ellipsis"
@@ -406,10 +392,10 @@ const Notebook = () => {
         <Box
           flex="1"
           minW="0"
-          bg="white"
-          border="2.5px solid #FFDDEB"
-          borderRadius="24px"
-          boxShadow="0 6px 0 rgba(255,199,222,.45)"
+          bg="var(--ss-paper)"
+          border="2px solid var(--ss-line-2)"
+          borderRadius="var(--ss-r-lg)"
+          boxShadow="var(--ss-shadow)"
           overflow="hidden"
         >
           {activeEntry ? (
@@ -419,7 +405,7 @@ const Notebook = () => {
                 h="12px"
                 style={{
                   backgroundImage:
-                    "repeating-linear-gradient(90deg,#FFC2DA 0 18px,#FFF3D6 18px 36px)",
+                    "repeating-linear-gradient(90deg,var(--ss-pink) 0 18px,var(--ss-yellow-50) 18px 36px)",
                 }}
               />
 
@@ -431,10 +417,11 @@ const Notebook = () => {
                       updateEntry("title", e.target.value);
                       scheduleTextSave(activeEntry.id, "title", e.target.value);
                     }}
-                    placeholder="Untitled Story..."
-                    fontFamily="'Jersey 25', cursive"
+                    placeholder="Untitled story…"
+                    aria-label="Entry title"
+                    fontFamily="var(--ss-font-display)"
                     fontSize="40px"
-                    color="#C0577E"
+                    color="var(--ss-ink)"
                     border="none"
                     outline="none"
                     p="0"
@@ -445,15 +432,15 @@ const Notebook = () => {
                   <IconButton
                     aria-label="Delete entry"
                     variant="ghost"
-                    onClick={() => deleteEntry(activeEntry.id)}
-                    color="#C2AECF"
-                    _hover={{ color: "#F27DAB", bg: "#FFF0F6" }}
+                    onClick={() => setConfirmDelete(activeEntry.id)}
+                    color="var(--ss-ink-4)"
+                    _hover={{ color: "var(--ss-pink-ink)", bg: "var(--ss-pink-50)" }}
                     flexShrink={0}
                   >
                     <Trash2 size={18} />
                   </IconButton>
                 </Box>
-                <Text fontSize="11.5px" fontWeight="700" color="#C2AECF">
+                <Text fontSize="11.5px" fontWeight="700" color="var(--ss-ink-4)">
                   {fmtDate(activeEntry.createdAt)}
                 </Text>
 
@@ -465,11 +452,11 @@ const Notebook = () => {
                   mt="18px"
                   padding="18px 20px"
                   borderRadius="16px"
-                  border="2px solid #FFE9F1"
+                  border="2px solid var(--ss-paper-2)"
                   minH="260px"
                   style={{
                     backgroundImage:
-                      "repeating-linear-gradient(#FFFDFE 0 31px,#FFEDF4 31px 32px)",
+                      "repeating-linear-gradient(var(--ss-paper) 0 31px,var(--ss-line) 31px 32px)",
                   }}
                 >
                   <Textarea
@@ -482,11 +469,12 @@ const Notebook = () => {
                     fontSize="15px"
                     fontWeight="600"
                     lineHeight="32px"
-                    color="#5C4A63"
+                    color="var(--ss-ink)"
                     bg="transparent"
                     p="0"
                     _focus={{ boxShadow: "none" }}
-                    placeholder="Start writing..."
+                    placeholder="Start writing…"
+                    aria-label="Entry text"
                     value={activeEntry.content}
                     onChange={(e) => {
                       updateEntry("content", e.target.value);
@@ -506,8 +494,9 @@ const Notebook = () => {
                       transform={`rotate(${att.rotation}deg)`}
                       cursor={draggingId === att.id ? "grabbing" : "grab"}
                       zIndex={10}
-                      onMouseDown={(e) => handleDragStart(e, att)}
-                      className="group"
+                      onPointerDown={(e) => handleDragStart(e, att)}
+                      style={{ touchAction: "none" }}
+                      className="group ss-att"
                     >
                       <Image
                         src={att.src}
@@ -525,10 +514,12 @@ const Notebook = () => {
                         top="-10px"
                         right="-10px"
                         opacity={0}
-                        bg="#F27DAB"
-                        color="white"
-                        _hover={{ bg: "#C0577E" }}
+                        bg="var(--ss-pink-ink)"
+                        color="var(--ss-ink)"
+                        _hover={{ bg: "var(--ss-pink-ink)" }}
                         _groupHover={{ opacity: 1 }}
+                        className="ss-att__ctrl"
+                        onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => {
                           e.stopPropagation();
                           removeAttachment(att.id);
@@ -543,13 +534,15 @@ const Notebook = () => {
                         right="-6px"
                         w="16px"
                         h="16px"
-                        bg="#8A6BD1"
+                        bg="var(--ss-lavender-ink)"
                         borderRadius="full"
-                        border="2px solid white"
+                        border="2px solid var(--ss-paper)"
                         cursor="nwse-resize"
                         opacity={0}
                         _groupHover={{ opacity: 1 }}
-                        onMouseDown={(e) => handleResizeStart(e, att.id)}
+                        className="ss-att__ctrl"
+                        style={{ touchAction: "none" }}
+                        onPointerDown={(e) => handleResizeStart(e, att.id)}
                         zIndex={30}
                       />
                     </Box>
@@ -565,45 +558,18 @@ const Notebook = () => {
                     onChange={handleFileUpload}
                     accept="image/*"
                   />
-                  <Box
-                    as="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    {...pillBase}
-                    background="#FFF0F6"
-                    border="2px solid #FFDDEB"
-                    color="#F27DAB"
-                  >
-                    ＋ Add photo
-                  </Box>
-                  <Box
-                    as="button"
-                    onClick={() => setIsStickerDrawerOpen((prev) => !prev)}
-                    {...pillBase}
-                    background="#F6F0FF"
-                    border="2px solid #EEDCFB"
-                    color="#8A6BD1"
-                  >
-                    ✧ Stickers
-                  </Box>
-                  <Box
-                    as="button"
-                    onClick={handleManualSave}
-                    {...pillBase}
-                    background="linear-gradient(135deg,#FFC2DA,#CDB4F6)"
-                    border="2.5px solid white"
-                    boxShadow="0 5px 0 rgba(196,87,127,.22)"
-                    color="white"
-                  >
-                    {isSaving ? "♡ Saved!" : "♡ Save entry"}
-                  </Box>
+                  <SoftButton variant="secondary" size="sm" icon="camera" onClick={() => fileInputRef.current?.click()}>Add photo</SoftButton>
+                  <SoftButton variant="secondary" size="sm" icon="ribbon_bow" aria-expanded={isStickerDrawerOpen} onClick={() => setIsStickerDrawerOpen((prev) => !prev)}>Stickers</SoftButton>
+                  <SoftButton size="sm" icon="heart" onClick={handleManualSave}>{isSaving ? "Saved!" : "Save page"}</SoftButton>
+                  <span className="ss-savestate" aria-live="polite">{saveState === "pending" ? "Saving…" : saveState === "saved" ? "All changes saved" : ""}</span>
                 </Box>
               </Box>
 
               {/* 🎒 STICKER DRAWER — inline, pack ⇄ sticker navigation untouched */}
               {isStickerDrawerOpen && (
-                <Box borderTop="3px dotted #FFD3E4" padding="16px 34px 22px">
+                <Box borderTop="3px dotted var(--ss-line)" padding="16px 34px 22px">
                   <Box display="flex" alignItems="center" justifyContent="space-between" mb="12px">
-                    <Text fontSize="10.5px" fontWeight="800" letterSpacing="2px" color="#C0577E">
+                    <Text fontSize="10.5px" fontWeight="800" letterSpacing="2px" color="var(--ss-pink-ink)">
                       {selectedPackId ? "CHOOSE STICKER" : "STICKER DRAWER"}
                     </Text>
                     {selectedPackId && (
@@ -611,7 +577,7 @@ const Notebook = () => {
                         aria-label="Back"
                         variant="ghost"
                         size="sm"
-                        color="#C0577E"
+                        color="var(--ss-pink-ink)"
                         onClick={() => setSelectedPackId(null)}
                       >
                         <ArrowLeft size={16} />
@@ -629,8 +595,8 @@ const Notebook = () => {
                           w="96px"
                           padding="10px"
                           borderRadius="16px"
-                          bg="#FFF9FC"
-                          border="2px solid #FFE9F1"
+                          bg="var(--ss-paper-2)"
+                          border="2px solid var(--ss-paper-2)"
                           textAlign="center"
                         >
                           <Image
@@ -640,7 +606,7 @@ const Notebook = () => {
                             objectFit="contain"
                             draggable={false}
                           />
-                          <Text fontSize="10.5px" fontWeight="800" color="#A08B9B" mt="6px">
+                          <Text fontSize="10.5px" fontWeight="800" color="var(--ss-ink-3)" mt="6px">
                             {pack.name}
                           </Text>
                         </Box>
@@ -660,8 +626,8 @@ const Notebook = () => {
                               w="96px"
                               padding="10px"
                               borderRadius="16px"
-                              bg="#FFF9FC"
-                              border="2px solid #FFE9F1"
+                              bg="var(--ss-paper-2)"
+                              border="2px solid var(--ss-paper-2)"
                               textAlign="center"
                             >
                               <Image
@@ -680,23 +646,27 @@ const Notebook = () => {
               )}
             </>
           ) : (
-            <Box padding="60px 34px" textAlign="center">
-              <Box
-                as="button"
-                onClick={addEntry}
-                {...pillBase}
-                background="linear-gradient(135deg,#FFC2DA,#CDB4F6)"
-                border="2.5px solid white"
-                boxShadow="0 5px 0 rgba(196,87,127,.22)"
-                color="white"
-                fontSize="20px"
-              >
-                Create First Page
-              </Box>
+            <Box padding="40px 24px">
+              <EmptyState icon="open_book" size={64} title="A fresh notebook" text="Write about your day, paste a photo, add a sticker or two."
+                action={<SoftButton icon="ui_plus" onClick={addEntry} style={{ marginTop: 8 }}>Create first page</SoftButton>} />
             </Box>
           )}
         </Box>
       </Box>
+
+      <Modal open={!!confirmDelete} onClose={() => setConfirmDelete(null)} label="Delete this page?">
+        <div style={{ padding: 22, textAlign: "center" }}>
+          <PixelIcon name="closed_journal" size={48} />
+          <h3 className="ss-card__title" style={{ marginTop: 8 }}>Delete this page?</h3>
+          <p style={{ color: "var(--ss-ink-2)", fontWeight: 600, margin: "8px 0 18px" }}>
+            “{entries.find((e) => e.id === confirmDelete)?.title || "Untitled"}” and its stickers will be gone for good.
+          </p>
+          <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+            <SoftButton variant="secondary" onClick={() => setConfirmDelete(null)}>Keep it</SoftButton>
+            <SoftButton variant="danger" onClick={() => { if (confirmDelete) deleteEntry(confirmDelete); setConfirmDelete(null); }}>Delete page</SoftButton>
+          </div>
+        </div>
+      </Modal>
     </Box>
   );
 };

@@ -47,9 +47,9 @@ const STATUS_CONFIG: Record<ProjectStatus, { label: string; icon: React.ReactNod
 };
 
 const STATUS_STYLE: Record<ProjectStatus, { bg: string; color: string }> = {
-  idea:        { bg: "#F6F0FF", color: "#8A6BD1" },
-  in_progress: { bg: "#FFF7ED", color: "#C2410C" },
-  done:        { bg: "#EDFBF1", color: "#0E9F6E" },
+  idea:        { bg: "var(--ss-lavender-50)", color: "var(--ss-lavender-ink)" },
+  in_progress: { bg: "var(--ss-yellow-50)", color: "var(--ss-yellow-ink)" },
+  done:        { bg: "var(--ss-matcha-50)", color: "var(--ss-matcha-ink)" },
 };
 
 const STATUS_CYCLE: ProjectStatus[] = ["idea", "in_progress", "done"];
@@ -59,10 +59,10 @@ const SOURCES    = ["Udemy", "Coursera", "YouTube", "freeCodeCamp", "edX", "Link
 
 // Pastel accent cycling across categories (top color bar / ring / chips)
 const CATEGORY_ACCENT: Record<string, string> = {
-  "Web Dev": "#5B8FD6", Design: "#F27DAB", "Data Science": "#8A6BD1", Mobile: "#0E9F6E",
-  Languages: "#F27DAB", Business: "#5B8FD6", Creative: "#8A6BD1", Other: "#0E9F6E",
+  "Web Dev": "var(--ss-blue-ink)", Design: "var(--ss-pink-ink)", "Data Science": "var(--ss-lavender-ink)", Mobile: "var(--ss-matcha-ink)",
+  Languages: "var(--ss-pink-ink)", Business: "var(--ss-blue-ink)", Creative: "var(--ss-lavender-ink)", Other: "var(--ss-matcha-ink)",
 };
-const accentFor = (category: string) => CATEGORY_ACCENT[category] || "#F27DAB";
+const accentFor = (category: string) => CATEGORY_ACCENT[category] || "var(--ss-pink-ink)";
 
 const emptyForm = {
   title: "", description: "", status: "idea" as ProjectStatus,
@@ -91,7 +91,7 @@ const ProgressRing = ({ pct, color }: { pct: number; color: string }) => {
         />
       </svg>
       <Box position="absolute" inset={0} display="flex" alignItems="center" justifyContent="center">
-        <Text fontFamily="'Jersey 25', cursive" fontSize="24px" color={color} lineHeight="1">
+        <Text fontFamily="var(--ss-font-display)" fontSize="24px" color={color} lineHeight="1">
           {Math.round(pct)}%
         </Text>
       </Box>
@@ -104,19 +104,19 @@ const StatCard = ({ label, value, sub, bg, color }: { label: string; value: stri
     style={{
       flex: 1, display: "flex", alignItems: "baseline", gap: "10px",
       background: bg, padding: "16px 18px", borderRadius: "20px",
-      border: "2.5px solid white", boxShadow: "0 5px 0 rgba(255,199,222,.35)",
+      border: "2.5px solid white", boxShadow: "0 5px 0 var(--ss-line-2)",
     }}
   >
-    <Text fontFamily="'Jersey 25', cursive" fontSize="44px" lineHeight="1" color={color}>{value}</Text>
+    <Text fontFamily="var(--ss-font-display)" fontSize="44px" lineHeight="1" color={color}>{value}</Text>
     <VStack align="start" gap="2px">
       <Text fontSize="9.5px" fontWeight="800" letterSpacing="1.5px" color={color}>{label}</Text>
-      <Text fontSize="11px" fontWeight="700" color="#A08B9B">{sub}</Text>
+      <Text fontSize="11px" fontWeight="700" color="var(--ss-ink-3)">{sub}</Text>
     </VStack>
   </Box>
 );
 
 const FieldLabel = ({ children }: { children: React.ReactNode }) => (
-  <Text fontSize="9.5px" fontWeight="800" color="#C2AECF" letterSpacing="1.5px" mb="4px">{children}</Text>
+  <Text fontSize="9.5px" fontWeight="800" color="var(--ss-ink-4)" letterSpacing="1.5px" mb="4px">{children}</Text>
 );
 
 // Read-only derived completion % for the ring — subtasks first, else status/hours based.
@@ -296,13 +296,13 @@ const LearningTracker = () => {
   // ─── Render ──────────────────────────────────────────────────────────────────
   if (loading) return (
     <Box textAlign="center" py={20}>
-      <Text fontFamily="'Jersey 25', cursive" fontSize="22px" color="#F27DAB">Loading your study nook...</Text>
+      <Text fontFamily="var(--ss-font-display)" fontSize="22px" color="var(--ss-pink-ink)">Loading your study nook...</Text>
     </Box>
   );
 
   if (error) return (
-    <Box p={6} bg="#FFF0F6" borderRadius="20px" border="2.5px solid" borderColor="#FFDDEB">
-      <Text color="#C0577E" fontWeight="700">Supabase error: {error}</Text>
+    <Box p={6} bg="var(--ss-pink-50)" borderRadius="20px" border="2px solid" borderColor="var(--ss-line)">
+      <Text color="var(--ss-pink-ink)" fontWeight="700">Supabase error: {error}</Text>
     </Box>
   );
 
@@ -316,20 +316,20 @@ const LearningTracker = () => {
   return (
     <Box>
       <SectionHeader
-        title="Study Nook"
+        title="Your progress" icon="star"
         meta={`${projectCount} project${projectCount === 1 ? "" : "s"} · ${totalHoursLabel} h logged`}
       />
 
       {/* ── Stat cards ── */}
       <Box display="flex" gap="14px" mb="22px" flexWrap="wrap">
         <StatCard label="TOTAL HOURS" value={totalHoursLabel} sub={`across ${projectCount} course${projectCount === 1 ? "" : "s"}`}
-          bg="#FFF0F6" color="#F27DAB" />
+          bg="var(--ss-pink-50)" color="var(--ss-pink-ink)" />
         <StatCard label="IN PROGRESS" value={inProgressCount} sub="courses active now"
-          bg="#F1F8FE" color="#5B8FD6" />
+          bg="var(--ss-blue-50)" color="var(--ss-blue-ink)" />
         <StatCard label="COMPLETED" value={completedCount} sub="finished so far"
-          bg="#EDFBF1" color="#0E9F6E" />
+          bg="var(--ss-matcha-50)" color="var(--ss-matcha-ink)" />
         <StatCard label="STREAK" value={streak} sub="days in a row"
-          bg="#F6F0FF" color="#8A6BD1" />
+          bg="var(--ss-lavender-50)" color="var(--ss-lavender-ink)" />
       </Box>
 
       <Box display="flex" gap="22px" alignItems="flex-start" flexWrap="wrap">
@@ -343,30 +343,30 @@ const LearningTracker = () => {
               mb="16px"
               style={{
                 background: "white", borderRadius: "24px", padding: "20px 22px",
-                boxShadow: "0 0 0 2.5px #FFE9F1, 0 6px 0 rgba(255,199,222,.4)",
+                boxShadow: "0 0 0 2.5px var(--ss-paper-2), 0 6px 0 var(--ss-line-2)",
               }}
             >
-              <Text fontFamily="'Jersey 25', cursive" fontSize="22px" color="#C0577E" mb="14px">New Course / Project</Text>
+              <Text fontFamily="var(--ss-font-display)" fontSize="22px" color="var(--ss-pink-ink)" mb="14px">New Course / Project</Text>
               <Box display="grid" gridTemplateColumns={{ base: "1fr", sm: "repeat(2,1fr)" }} gap="14px">
                 <Box style={{ gridColumn: "span 2" }}>
                   <FieldLabel>TITLE *</FieldLabel>
                   <Input placeholder="e.g. React Complete Guide, UI/UX Bootcamp..."
-                    value={form.title} bg="#FFF6FA" border="none" borderRadius="12px"
+                    value={form.title} bg="var(--ss-paper-2)" border="none" borderRadius="12px"
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    _focus={{ boxShadow: "0 0 0 2px #FFC2DA" }} />
+                    _focus={{ boxShadow: "0 0 0 2px var(--ss-pink)" }} />
                 </Box>
                 <Box style={{ gridColumn: "span 2" }}>
                   <FieldLabel>DESCRIPTION</FieldLabel>
                   <Input placeholder="What will you learn?"
-                    value={form.description} bg="#FFF6FA" border="none" borderRadius="12px"
+                    value={form.description} bg="var(--ss-paper-2)" border="none" borderRadius="12px"
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    _focus={{ boxShadow: "0 0 0 2px #FFC2DA" }} />
+                    _focus={{ boxShadow: "0 0 0 2px var(--ss-pink)" }} />
                 </Box>
                 <Box>
                   <FieldLabel>PLATFORM / SOURCE</FieldLabel>
                   <select value={form.source_name}
                     style={{ width: "100%", padding: "10px 14px", borderRadius: "12px", border: "none",
-                      background: "#FFF6FA", fontSize: "14px", fontWeight: 600, color: "#4A3B52", outline: "none" }}
+                      background: "var(--ss-paper-2)", fontSize: "14px", fontWeight: 600, color: "var(--ss-ink)", outline: "none" }}
                     onChange={(e) => setForm({ ...form, source_name: e.target.value })}>
                     <option value="">Select platform...</option>
                     {SOURCES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -375,9 +375,9 @@ const LearningTracker = () => {
                 <Box>
                   <FieldLabel>COURSE URL</FieldLabel>
                   <Input placeholder="https://..."
-                    value={form.source_url} bg="#FFF6FA" border="none" borderRadius="12px"
+                    value={form.source_url} bg="var(--ss-paper-2)" border="none" borderRadius="12px"
                     onChange={(e) => setForm({ ...form, source_url: e.target.value })}
-                    _focus={{ boxShadow: "0 0 0 2px #FFC2DA" }} />
+                    _focus={{ boxShadow: "0 0 0 2px var(--ss-pink)" }} />
                 </Box>
                 <Box>
                   <FieldLabel>CATEGORY</FieldLabel>
@@ -386,12 +386,12 @@ const LearningTracker = () => {
                       const active = form.category === cat;
                       const accent = accentFor(cat);
                       return (
-                        <Box key={cat} onClick={() => setForm({ ...form, category: cat })}
+                        <Box key={cat} as="button" aria-pressed={active} onClick={() => setForm({ ...form, category: cat })}
                           style={{
                             cursor: "pointer", padding: "4px 12px", borderRadius: "999px",
                             fontSize: "11px", fontWeight: 700,
-                            background: active ? accent : `${accent}22`,
-                            color: active ? "white" : accent,
+                            background: active ? accent : `color-mix(in srgb, ${accent} 13%, transparent)`,
+                            color: active ? "var(--ss-paper)" : accent, border: "none",
                           }}>
                           {cat}
                         </Box>
@@ -406,12 +406,12 @@ const LearningTracker = () => {
                       const active = form.status === s;
                       const style = STATUS_STYLE[s];
                       return (
-                        <Box key={s} onClick={() => setForm({ ...form, status: s })}
+                        <Box key={s} as="button" aria-pressed={active} onClick={() => setForm({ ...form, status: s })}
                           style={{
                             cursor: "pointer", padding: "5px 12px", borderRadius: "999px",
                             fontSize: "11px", fontWeight: 700, display: "flex", alignItems: "center", gap: "4px",
                             background: active ? style.color : style.bg,
-                            color: active ? "white" : style.color,
+                            color: active ? "var(--ss-paper)" : style.color, border: "none",
                           }}>
                           {STATUS_CONFIG[s].icon}{STATUS_CONFIG[s].label}
                         </Box>
@@ -421,30 +421,30 @@ const LearningTracker = () => {
                 </Box>
                 <Box>
                   <FieldLabel>DATE STARTED</FieldLabel>
-                  <Input type="date" value={form.started_at} bg="#FFF6FA" border="none" borderRadius="12px"
+                  <Input type="date" value={form.started_at} bg="var(--ss-paper-2)" border="none" borderRadius="12px"
                     onChange={(e) => setForm({ ...form, started_at: e.target.value })}
-                    _focus={{ boxShadow: "0 0 0 2px #FFC2DA" }} />
+                    _focus={{ boxShadow: "0 0 0 2px var(--ss-pink)" }} />
                 </Box>
                 <Box>
                   <FieldLabel>ESTIMATED HOURS</FieldLabel>
                   <Input type="number" placeholder="e.g. 20"
-                    value={form.estimated_hours} bg="#FFF6FA" border="none" borderRadius="12px"
+                    value={form.estimated_hours} bg="var(--ss-paper-2)" border="none" borderRadius="12px"
                     onChange={(e) => setForm({ ...form, estimated_hours: e.target.value })}
-                    _focus={{ boxShadow: "0 0 0 2px #FFC2DA" }} />
+                    _focus={{ boxShadow: "0 0 0 2px var(--ss-pink)" }} />
                 </Box>
               </Box>
 
               {formError && (
-                <Box mt="14px" px="14px" py="10px" bg="#FFF0F6" borderRadius="12px" border="2px solid #FFDDEB">
-                  <Text fontSize="sm" color="#C0577E" fontWeight="700">{formError}</Text>
+                <Box mt="14px" px="14px" py="10px" bg="var(--ss-pink-50)" borderRadius="12px" border="2px solid var(--ss-line)">
+                  <Text fontSize="sm" color="var(--ss-pink-ink)" fontWeight="700">{formError}</Text>
                 </Box>
               )}
 
               <Button mt="16px" onClick={addProject}
                 style={{
-                  background: "linear-gradient(135deg,#FFC2DA,#CDB4F6)", border: "2.5px solid white",
-                  borderRadius: "999px", boxShadow: "0 5px 0 rgba(196,87,127,.22)",
-                  fontFamily: "'Jersey 25', cursive", fontSize: "18px", color: "white", letterSpacing: ".5px",
+                  background: "var(--ss-pink)", border: "2.5px solid white",
+                  borderRadius: "999px", boxShadow: "0 5px 0 var(--ss-line-2)",
+                  fontFamily: "var(--ss-font-display)", fontSize: "18px", color: "var(--ss-ink)", letterSpacing: ".5px",
                 }}>
                 <Plus size={15} style={{ marginRight: "6px" }} /> Add Course / Project
               </Button>
@@ -465,7 +465,7 @@ const LearningTracker = () => {
                 <Box key={project.id} position="relative"
                   style={{
                     background: "white", borderRadius: "24px", overflow: "hidden",
-                    boxShadow: "0 0 0 2.5px #FFE9F1, 0 6px 0 rgba(255,199,222,.4)",
+                    boxShadow: "0 0 0 2.5px var(--ss-paper-2), 0 6px 0 var(--ss-line-2)",
                   }}>
 
                   {/* top color bar */}
@@ -474,7 +474,7 @@ const LearningTracker = () => {
                   {/* delete project */}
                   <Box as="button" aria-label="Delete project" onClick={() => deleteProject(project.id)}
                     position="absolute" top="14px" right="16px"
-                    style={{ background: "transparent", border: "none", cursor: "pointer", color: "#C2AECF", padding: "4px" }}>
+                    style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--ss-ink-4)", padding: "4px" }}>
                     <Trash2 size={14} />
                   </Box>
 
@@ -482,16 +482,16 @@ const LearningTracker = () => {
                     <ProgressRing pct={pct} color={accent} />
 
                     <Box style={{ flex: 1, minWidth: 0 }}>
-                      <Text fontFamily="'Jersey 25', cursive" fontSize="25px" color="#C0577E" lineHeight="1.15"
+                      <Text fontFamily="var(--ss-font-display)" fontSize="25px" color="var(--ss-pink-ink)" lineHeight="1.15"
                         style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", paddingRight: "20px" }}>
                         {project.title}
                       </Text>
 
                       <HStack gap="6px" mt="6px" flexWrap="wrap">
-                        <Box style={{ background: `${accent}22`, color: accent, fontSize: "10px", fontWeight: 800, padding: "3px 10px", borderRadius: "999px" }}>
+                        <Box style={{ background: `color-mix(in srgb, ${accent} 13%, transparent)`, color: accent, fontSize: "10px", fontWeight: 800, padding: "3px 10px", borderRadius: "999px" }}>
                           {project.category}
                         </Box>
-                        <Box onClick={() => cycleStatus(project)} title="Click to change status"
+                        <Box as="button" onClick={() => cycleStatus(project)} title="Click to change status"
                           style={{
                             cursor: "pointer", background: statusStyle.bg, color: statusStyle.color,
                             fontSize: "10px", fontWeight: 800, padding: "3px 10px", borderRadius: "999px",
@@ -500,25 +500,25 @@ const LearningTracker = () => {
                           {cfg.icon}{cfg.label}
                         </Box>
                         {project.status === "done" && (
-                          <Box onClick={() => toggleCertificate(project)} title="Toggle certificate"
+                          <Box as="button" onClick={() => toggleCertificate(project)} title="Toggle certificate"
                             style={{
                               cursor: "pointer", fontSize: "10px", fontWeight: 800, padding: "3px 8px",
                               borderRadius: "999px", display: "flex", alignItems: "center", gap: "3px",
-                              background: project.certificate ? "#FFF7ED" : "#F6F0FF",
-                              color: project.certificate ? "#C2410C" : "#C2AECF",
+                              background: project.certificate ? "var(--ss-yellow-50)" : "var(--ss-lavender-50)",
+                              color: project.certificate ? "var(--ss-yellow-ink)" : "var(--ss-ink-4)",
                             }}>
                             <Award size={11} /> Cert
                           </Box>
                         )}
                       </HStack>
 
-                      <Box mt="8px" style={{ fontSize: "10.5px", fontWeight: 700, color: "#B79ACB", display: "flex", alignItems: "center", gap: "4px", flexWrap: "wrap" }}>
+                      <Box mt="8px" style={{ fontSize: "10.5px", fontWeight: 700, color: "var(--ss-ink-3)", display: "flex", alignItems: "center", gap: "4px", flexWrap: "wrap" }}>
                         {project.source_name && (
                           project.source_url ? (
                             <a
                               href={project.source_url.startsWith("http") ? project.source_url : `https://${project.source_url}`}
                               target="_blank" rel="noopener noreferrer"
-                              style={{ color: "#B79ACB", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "3px" }}>
+                              style={{ color: "var(--ss-ink-3)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "3px" }}>
                               <ExternalLink size={10} /> {project.source_name}
                             </a>
                           ) : <span>{project.source_name}</span>
@@ -527,11 +527,11 @@ const LearningTracker = () => {
                         {editingHours === project.id ? (
                           <HStack gap="4px">
                             <Input type="number" value={hoursInput} size="xs" w="60px"
-                              bg="#FFF6FA" border="none" borderRadius="8px" fontWeight="700"
+                              bg="var(--ss-paper-2)" border="none" borderRadius="8px" fontWeight="700"
                               onChange={(e) => setHoursInput(e.target.value)}
                               onKeyDown={(e) => e.key === "Enter" && saveHours(project)} />
-                            <Box as="button" onClick={() => saveHours(project)} style={{ color: "#0E9F6E", cursor: "pointer", background: "none", border: "none" }}>✓</Box>
-                            <Box as="button" onClick={() => setEditingHours(null)} style={{ color: "#C2AECF", cursor: "pointer", background: "none", border: "none" }}>✕</Box>
+                            <Box as="button" onClick={() => saveHours(project)} style={{ color: "var(--ss-matcha-ink)", cursor: "pointer", background: "none", border: "none" }}>✓</Box>
+                            <Box as="button" onClick={() => setEditingHours(null)} style={{ color: "var(--ss-ink-4)", cursor: "pointer", background: "none", border: "none" }}>✕</Box>
                           </HStack>
                         ) : (
                           <span
@@ -546,8 +546,8 @@ const LearningTracker = () => {
 
                   {/* Footer: lessons */}
                   <Box style={{ padding: "0 20px 16px" }}>
-                    <Box style={{ borderTop: "2px dotted #FFE9F1", marginTop: "0", paddingTop: "14px", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-                      <Text style={{ fontSize: "9.5px", fontWeight: 800, letterSpacing: "1.5px", color: "#C2AECF" }}>LESSONS</Text>
+                    <Box style={{ borderTop: "2px dotted var(--ss-paper-2)", marginTop: "0", paddingTop: "14px", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                      <Text style={{ fontSize: "9.5px", fontWeight: 800, letterSpacing: "1.5px", color: "var(--ss-ink-4)" }}>LESSONS</Text>
                       <HStack gap="6px" flexWrap="wrap">
                         {subtasks.map((sub) => (
                           <Box key={sub.id} as="button" onClick={() => toggleSubtask(project.id, sub)} title={sub.text}
@@ -557,7 +557,7 @@ const LearningTracker = () => {
                               background: sub.completed ? accent : "white",
                               border: sub.completed ? "none" : `2px solid ${accent}`,
                             }}>
-                            {sub.completed && <Text style={{ color: "white", fontSize: "12px", fontWeight: 800 }}>✓</Text>}
+                            {sub.completed && <Text style={{ color: "var(--ss-ink)", fontSize: "12px", fontWeight: 800 }}>✓</Text>}
                           </Box>
                         ))}
                         <Box as="button" onClick={() => setExpanded((prev) => ({ ...prev, [project.id]: !isExpanded }))}
@@ -565,12 +565,12 @@ const LearningTracker = () => {
                           style={{
                             width: "22px", height: "22px", borderRadius: "8px", cursor: "pointer",
                             display: "flex", alignItems: "center", justifyContent: "center",
-                            border: "2px dashed #FFC8DE", color: "#F27DAB", background: "white",
+                            border: "2px dashed var(--ss-line-2)", color: "var(--ss-pink-ink)", background: "white",
                           }}>
                           {isExpanded ? <ChevronDown size={12} /> : <Plus size={12} />}
                         </Box>
                       </HStack>
-                      <Text style={{ marginLeft: "auto", fontSize: "10.5px", fontWeight: 800, color: "#A08B9B", whiteSpace: "nowrap" }}>
+                      <Text style={{ marginLeft: "auto", fontSize: "10.5px", fontWeight: 800, color: "var(--ss-ink-3)", whiteSpace: "nowrap" }}>
                         {doneTasks} of {subtasks.length} lessons
                       </Text>
                     </Box>
@@ -578,33 +578,33 @@ const LearningTracker = () => {
                     {isExpanded && (
                       <VStack gap="6px" align="stretch" mt="10px">
                         {subtasks.length === 0 && (
-                          <Text style={{ fontSize: "11px", color: "#C2AECF", textAlign: "center", padding: "6px 0" }}>No lessons yet</Text>
+                          <Text style={{ fontSize: "11px", color: "var(--ss-ink-4)", textAlign: "center", padding: "6px 0" }}>No lessons yet</Text>
                         )}
                         {subtasks.map((sub) => (
                           <HStack key={sub.id} justify="space-between"
-                            style={{ background: "#FFF9FC", border: "2px solid #FFE9F1", borderRadius: "12px", padding: "8px 10px" }}>
+                            style={{ background: "var(--ss-paper-2)", border: "2px solid var(--ss-paper-2)", borderRadius: "12px", padding: "8px 10px" }}>
                             <Text style={{
                               fontSize: "12px", fontWeight: 600,
-                              color: sub.completed ? "#C2AECF" : "#5C4A63",
+                              color: sub.completed ? "var(--ss-ink-4)" : "var(--ss-ink)",
                               textDecoration: sub.completed ? "line-through" : "none",
                             }}>
                               {sub.text}
                             </Text>
                             <Box as="button" aria-label="Delete lesson" onClick={() => deleteSubtask(project.id, sub.id)}
-                              style={{ background: "none", border: "none", cursor: "pointer", color: "#C2AECF" }}>
+                              style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ss-ink-4)" }}>
                               <Trash2 size={12} />
                             </Box>
                           </HStack>
                         ))}
                         <HStack gap="6px">
                           <Input placeholder="Add a lesson..." value={newSubtask[project.id] || ""} size="sm"
-                            bg="white" border="2px solid #FFE9F1" borderRadius="12px" fontSize="12px"
+                            bg="var(--ss-paper)" border="2px solid var(--ss-paper-2)" borderRadius="12px" fontSize="12px"
                             onChange={(e) => setNewSubtask((prev) => ({ ...prev, [project.id]: e.target.value }))}
                             onKeyDown={(e) => e.key === "Enter" && addSubtask(project.id)}
-                            _focus={{ boxShadow: "0 0 0 2px #FFC2DA" }} />
+                            _focus={{ boxShadow: "0 0 0 2px var(--ss-pink)" }} />
                           <Box as="button" aria-label="Add lesson" onClick={() => addSubtask(project.id)}
                             style={{
-                              background: accent, color: "white", border: "none", borderRadius: "10px",
+                              background: accent, color: "var(--ss-ink)", border: "none", borderRadius: "10px",
                               width: "32px", height: "32px", display: "flex", alignItems: "center",
                               justifyContent: "center", cursor: "pointer", flexShrink: 0,
                             }}>
@@ -619,18 +619,18 @@ const LearningTracker = () => {
             })}
 
             {/* Add course / project trigger */}
-            <Box onClick={() => setShowForm((v) => !v)}
+            <Box as="button" w="100%" onClick={() => setShowForm((v) => !v)}
               style={{
-                gridColumn: "span 2", border: "2.5px dashed #FFC8DE", borderRadius: "20px",
+                gridColumn: "span 2", border: "2.5px dashed var(--ss-line-2)", borderRadius: "20px",
                 padding: "22px", textAlign: "center", cursor: "pointer",
-                fontFamily: "'Jersey 25', cursive", fontSize: "22px", color: "#F27DAB",
+                fontFamily: "var(--ss-font-display)", fontSize: "22px", color: "var(--ss-pink-ink)",
               }}>
               {showForm ? "− Close form" : "+ Add a course or project"}
             </Box>
           </Box>
 
           {projects.length === 0 && (
-            <Text textAlign="center" color="#C2AECF" py={10} fontSize="sm" fontWeight="600">
+            <Text textAlign="center" color="var(--ss-ink-4)" py={10} fontSize="sm" fontWeight="600">
               No courses or projects yet — hit the dashed button above to add one!
             </Text>
           )}
@@ -642,52 +642,52 @@ const LearningTracker = () => {
             <VStack gap="10px" align="stretch">
               <Box>
                 <FieldLabel>DATE</FieldLabel>
-                <Input type="date" value={logDate} bg="#FFF6FA" border="none" borderRadius="12px"
+                <Input type="date" value={logDate} bg="var(--ss-paper-2)" border="none" borderRadius="12px"
                   onChange={(e) => setLogDate(e.target.value)}
-                  _focus={{ boxShadow: "0 0 0 2px #FFC2DA" }} />
+                  _focus={{ boxShadow: "0 0 0 2px var(--ss-pink)" }} />
               </Box>
               <Textarea
                 placeholder="Today I finally understood..."
                 value={logText}
                 onChange={(e) => setLogText(e.target.value)}
                 rows={3}
-                bg="white"
+                bg="var(--ss-paper)"
                 style={{
-                  border: "2px dashed #EEDCFB", borderRadius: "16px", padding: "14px",
+                  border: "2px dashed var(--ss-line)", borderRadius: "16px", padding: "14px",
                   minHeight: "70px", fontSize: "13px", fontWeight: 600,
-                  color: "#4A3B52", resize: "none",
+                  color: "var(--ss-ink)", resize: "none",
                 }}
               />
               {logError && (
-                <Box px="14px" py="10px" bg="#FFF0F6" borderRadius="12px" border="2px solid #FFDDEB">
-                  <Text fontSize="sm" color="#C0577E" fontWeight="700">{logError}</Text>
+                <Box px="14px" py="10px" bg="var(--ss-pink-50)" borderRadius="12px" border="2px solid var(--ss-line)">
+                  <Text fontSize="sm" color="var(--ss-pink-ink)" fontWeight="700">{logError}</Text>
                 </Box>
               )}
               <Button onClick={addLog}
                 style={{
-                  background: "linear-gradient(135deg,#FFC2DA,#CDB4F6)", border: "2.5px solid white",
-                  borderRadius: "999px", boxShadow: "0 5px 0 rgba(196,87,127,.22)",
-                  fontFamily: "'Jersey 25', cursive", fontSize: "18px", color: "white", letterSpacing: ".5px",
+                  background: "var(--ss-pink)", border: "2.5px solid white",
+                  borderRadius: "999px", boxShadow: "0 5px 0 var(--ss-line-2)",
+                  fontFamily: "var(--ss-font-display)", fontSize: "18px", color: "var(--ss-ink)", letterSpacing: ".5px",
                 }}>
                 <Plus size={15} style={{ marginRight: "6px" }} /> Save log
               </Button>
 
               {logs.length > 0 && (
                 <VStack gap="10px" align="stretch" mt="6px" maxH="420px" overflowY="auto"
-                  css={{ "&::-webkit-scrollbar": { width: "5px" }, "&::-webkit-scrollbar-thumb": { background: "#FFC2DA", borderRadius: "10px" } }}>
+                  css={{ "&::-webkit-scrollbar": { width: "5px" }, "&::-webkit-scrollbar-thumb": { background: "var(--ss-pink)", borderRadius: "10px" } }}>
                   {logs.map((log) => (
                     <Box key={log.id} position="relative"
-                      style={{ padding: "13px 14px", borderRadius: "16px", background: "#FFF9FC", border: "2px solid #FFE9F1" }}>
+                      style={{ padding: "13px 14px", borderRadius: "16px", background: "var(--ss-paper-2)", border: "2px solid var(--ss-paper-2)" }}>
                       <HStack justify="space-between" mb="4px">
-                        <Text style={{ fontSize: "10.5px", fontWeight: 800, letterSpacing: "1px", color: "#C2AECF" }}>
+                        <Text style={{ fontSize: "10.5px", fontWeight: 800, letterSpacing: "1px", color: "var(--ss-ink-4)" }}>
                           {new Date(log.date + "T00:00:00").toLocaleDateString("en-MY", { weekday: "short", month: "short", day: "numeric" })}
                         </Text>
                         <Box as="button" aria-label="Delete log" onClick={() => deleteLog(log.id)}
-                          style={{ background: "none", border: "none", cursor: "pointer", color: "#C2AECF" }}>
+                          style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ss-ink-4)" }}>
                           <Trash2 size={11} />
                         </Box>
                       </HStack>
-                      <Text style={{ fontSize: "12.5px", fontWeight: 600, color: "#5C4A63", whiteSpace: "pre-wrap" }}>
+                      <Text style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--ss-ink)", whiteSpace: "pre-wrap" }}>
                         {log.content}
                       </Text>
                     </Box>

@@ -1,11 +1,31 @@
 import { supabase } from "./supabase";
+import type { PixelIconName } from "./pixelIcons.generated";
+import { notify } from "./toast";
 
 export interface Badge {
   id: string;
   name: string;
   desc: string;
+  /** Legacy emoji (kept so older toast payloads stay readable) */
   icon: string;
 }
+
+/** Pixel-art sticker for each badge — the emoji above is no longer rendered anywhere. */
+export const BADGE_PIXEL: Record<string, PixelIconName> = {
+  "first-step": "sprout", "task-master": "ui_check", "star-collector": "star",
+  "focus-spark": "ui_focus", "deep-focus": "desk_lamp", "break-taker": "teacup",
+  "journalist": "fountain_pen", "dear-diary": "closed_journal", "sticky-fingers": "sticky_note",
+  "mood-check-in": "ui_mood", "emotionally-aware": "rainbow",
+  "lifelong-learner": "open_book", "course-complete": "ui_grad_cap", "certified": "ui_trophy",
+  "money-moves": "ui_coin", "goal-setter": "ui_piggy", "dream-achieved": "gift_box",
+  "new-friend": "butterfly", "social-butterfly": "cherry_blossom",
+  "card-shark": "ui_card_back", "storyteller": "magic_wand",
+  "reminder-set": "ui_alarm", "right-on-time": "bell",
+  "crate-digger": "ui_music",
+  "early-bird": "chick", "night-owl": "owl", "consistent": "heart",
+  "match-master": "crystal_ball", "deck-collector": "yarn_ball",
+};
+export const badgePixelIcon = (id: string): PixelIconName => BADGE_PIXEL[id] ?? "sparkle";
 
 /** Pure display metadata — unlock state lives exclusively in Supabase (achievement_state), never here. */
 export const BADGES: Badge[] = [
@@ -39,6 +59,8 @@ export const BADGES: Badge[] = [
   // Games
   { id: "card-shark", name: "Card Shark", desc: "Win a game of Sticker Match", icon: "🃏" },
   { id: "storyteller", name: "Storyteller", desc: "Roll a Journaling Dice prompt", icon: "🎲" },
+  { id: "match-master", name: "Match Master", desc: "Win Sticker Match on Hard", icon: "🔮" },
+  { id: "deck-collector", name: "Deck Collector", desc: "Win Sticker Match with 5 different decks", icon: "🧶" },
   // Reminders
   { id: "reminder-set", name: "Reminder Set", desc: "Create your first reminder", icon: "⏰" },
   { id: "right-on-time", name: "Right on Time", desc: "Have a reminder fire", icon: "⏱️" },
@@ -58,7 +80,7 @@ interface AchievementRow {
 }
 
 const ROW_ID = 1;
-/** Reuses the exact toast-signal pattern Reminders.tsx already uses for TOAST_KEY. */
+/** Legacy localStorage signal key — still drained by ToastHost for compatibility. */
 export const BADGE_TOAST_KEY = "softspace_badge_toast";
 
 let cache: AchievementRow | null = null;
@@ -94,11 +116,7 @@ const saveRow = async (row: AchievementRow) => {
 };
 
 const announce = (badge: Badge) => {
-  try {
-    localStorage.setItem(BADGE_TOAST_KEY, JSON.stringify({ id: badge.id, name: badge.name, icon: badge.icon }));
-  } catch {
-    // ignore
-  }
+  notify({ kicker: "Badge unlocked", title: badge.name, body: badge.desc, icon: badgePixelIcon(badge.id), tone: "lavender", duration: 7000 });
 };
 
 const unlock = (row: AchievementRow, id: string) => {
@@ -175,9 +193,17 @@ export const recordCompanionViewed = async (name: string) => {
   await saveRow(row);
 };
 
-export const recordGameWon = async (game: "memory" | "dice") => {
+export const recordGameWon = async (game: "memory" | "dice", opts: { difficulty?: string; deck?: string } = {}) => {
   const row = await loadRow();
-  if (game === "memory") unlock(row, "card-shark");
+  if (game === "memory") {
+    unlock(row, "card-shark");
+    bump(row, "memoryWins");
+    if (opts.difficulty === "hard") unlock(row, "match-master");
+    if (opts.deck) {
+      const decks = addToSet(row, "memoryDecksWon", opts.deck);
+      if (decks.length >= 5) unlock(row, "deck-collector");
+    }
+  }
   if (game === "dice") unlock(row, "storyteller");
   await saveRow(row);
 };

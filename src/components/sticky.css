@@ -1,0 +1,24 @@
+.ss-sticky { position: relative; border: 2px solid var(--ss-line-2); border-radius: 4px 4px 14px 4px; padding: 18px 12px 12px; box-shadow: 0 3px 0 var(--ss-line-2); transform: rotate(var(--tilt, 0deg)); transition: transform var(--ss-dur-2) var(--ss-ease); }
+.ss-sticky:hover, .ss-sticky:focus-within { transform: rotate(0deg) translateY(-2px); }
+.ss-sticky__tape { position: absolute; top: -8px; left: 50%; width: 56px; height: 16px; transform: translateX(-50%) rotate(-2deg); background: var(--tape); opacity: .9; border: 1.5px solid rgba(59,42,32,.25); }
+.ss-sticky p { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--ss-ink); white-space: pre-wrap; word-break: break-word; }
+.ss-sticky__sticker { float: right; margin: -4px -2px 4px 6px; }
+.ss-sticky__del { position: absolute; bottom: 6px; right: 6px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; border: 0; background: rgba(255,255,255,.7); color: var(--ss-ink-3); cursor: pointer; opacity: .0; transition: opacity var(--ss-dur-2); }
+.ss-sticky:hover .ss-sticky__del, .ss-sticky__del:focus-visible { opacity: 1; }
+@media (hover: none) { .ss-sticky__del { opacity: 1; } }
+.ss-sticky__del:hover { color: var(--ss-danger-ink); background: var(--ss-paper); }
+.ss-sticky--compose { transform: none; margin-top: 6px; }
+.ss-sticky--compose:hover { transform: none; }
+.ss-sticky--compose textarea { width: 100%; resize: none; border: 0; background: transparent; font-size: 14.5px; font-weight: 700; color: var(--ss-ink); outline: none; }
+.ss-sticky--compose textarea:focus-visible { box-shadow: none !important; }
+.ss-sticky--compose:focus-within { border-color: var(--ss-lavender-ink); box-shadow: 0 0 0 3px var(--ss-lavender); }
+.ss-sticky__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 6px; }
+.ss-sticky__stickers { display: flex; flex-wrap: wrap; gap: 2px; }
+.ss-sticky__stickers button { border: 2px solid transparent; background: transparent; border-radius: 8px; padding: 2px; cursor: pointer; line-height: 0; transition: transform var(--ss-dur-1) var(--ss-ease); }
+.ss-sticky__stickers button:hover { transform: scale(1.15) rotate(-6deg); }
+.ss-sticky__stickers button[aria-checked="true"] { border-color: var(--ss-line-ink); background: rgba(255,255,255,.7); }
+.ss-sticky__colors { display: flex; justify-content: center; gap: 8px; margin: 14px 0; }
+.ss-sticky__colors button { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--ss-line-2); cursor: pointer; transition: transform var(--ss-dur-1) var(--ss-ease); }
+.ss-sticky__colors button:hover { transform: scale(1.12); }
+.ss-sticky__colors button[aria-checked="true"] { border-color: var(--ss-line-ink); box-shadow: 0 0 0 3px var(--ring); }
+.ss-sticky__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px 12px; padding-top: 6px; }

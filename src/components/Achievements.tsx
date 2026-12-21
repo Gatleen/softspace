@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
-import { Box, Text, Image } from "@chakra-ui/react";
 import SectionHeader from "./ui/SectionHeader";
-import { BADGES, getAchievementState } from "../lib/achievements";
+import SoftButton from "./ui/SoftButton";
+import PixelIcon from "./ui/PixelIcon";
+import { BADGES, badgePixelIcon, getAchievementState } from "../lib/achievements";
+import { downloadBadgeSticker } from "../lib/stickerExport";
+import { notify } from "../lib/toast";
+import "./achievements.css";
 
-// Cycled per badge index (only applied to unlocked badges — locked ones stay flat/neutral)
-const UNLOCKED_TINTS = ["#FFF0F6", "#F6F0FF", "#F1F8FE", "#FFFBF0"];
-const ROTATIONS = ["-2.5deg", "1.8deg", "-1.2deg", "2.4deg", "-1.8deg"];
-const LOCKED_TINT = "#F6F2F4";
+const TINTS = ["var(--ss-pink-50)", "var(--ss-matcha-50)", "var(--ss-yellow-50)", "var(--ss-blue-50)", "var(--ss-lavender-50)"];
+const TILTS = [-2.5, 1.8, -1.2, 2.4, -1.8, 1.1];
 
+/** Hall of Fame: every badge as a collectible pixel sticker. */
 const Achievements = () => {
   const [unlockedIds, setUnlockedIds] = useState<Set<string>>(new Set());
   const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
     getAchievementState().then((state) => {
@@ -19,164 +23,61 @@ const Achievements = () => {
     });
   }, []);
 
-  const unlockedCount = unlockedIds.size;
+  const unlockedCount = BADGES.filter((b) => unlockedIds.has(b.id)).length;
+  const pct = Math.round((unlockedCount / BADGES.length) * 100);
+  const sorted = [...BADGES].sort((a, b) => Number(unlockedIds.has(b.id)) - Number(unlockedIds.has(a.id)));
+
+  const download = async (id: string, name: string, desc: string) => {
+    setBusy(id);
+    try {
+      await downloadBadgeSticker({ icon: badgePixelIcon(id), name, desc, fileName: `softspace-${id}.png` });
+    } catch {
+      notify({ title: "Couldn't make that sticker", body: "Please try again.", icon: "ui_trophy", tone: "danger" });
+    } finally {
+      setBusy(null);
+    }
+  };
 
   return (
-    <Box>
-      <SectionHeader
-        title="Your Hall of Fame"
-        meta={`${unlockedCount} / ${BADGES.length} unlocked · earned ones are downloadable stickers`}
-      />
+    <div>
+      <div className="ss-ach__summary ss-card">
+        <PixelIcon name="ui_trophy" size={48} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="ss-ach__count"><b>{unlockedCount}</b> of {BADGES.length} stickers collected</div>
+          <div className="ss-progress" style={{ marginTop: 8 }} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Badges collected">
+            <div className="ss-progress__fill" style={{ width: `${pct}%`, ["--bar" as string]: "var(--ss-yellow)" }} />
+          </div>
+        </div>
+        <div className="ss-ach__pct">{pct}%</div>
+      </div>
 
-      <Box
-        display="flex"
-        alignItems="center"
-        px="16px"
-        py="9px"
-        borderRadius="16px"
-        background="#FFFBF0"
-        border="2px solid #FBEFCF"
-        fontSize="11.5px"
-        fontWeight="700"
-        color="#C99A3E"
-        mb="22px"
-      >
-        Drop your own art onto any earned sticker — it keeps the white die-cut outline
-      </Box>
+      <SectionHeader title="Sticker collection" icon="star" meta="Earned stickers download as PNGs" />
 
-      <Box
-        display="grid"
-        gridTemplateColumns={{ base: "repeat(2,1fr)", md: "repeat(3,1fr)", lg: "repeat(4,1fr)" }}
-        gap="22px"
-        opacity={loaded ? 1 : 0.5}
-      >
-        {BADGES.map((badge, i) => {
+      <div className="ss-ach__grid" style={{ opacity: loaded ? 1 : 0.5 }}>
+        {sorted.map((badge, i) => {
           const unlocked = unlockedIds.has(badge.id);
-          const tint = unlocked ? UNLOCKED_TINTS[i % UNLOCKED_TINTS.length] : LOCKED_TINT;
-          const rotation = unlocked ? ROTATIONS[i % ROTATIONS.length] : "0deg";
-          const border = unlocked ? "#FFDDEB" : "#EFE7EC";
-
           return (
-            <Box key={badge.id}>
-              <Box
-                p="9px"
-                borderRadius="28px"
-                background="white"
-                style={{ transform: `rotate(${rotation})` }}
-                boxShadow={`0 0 0 2.5px ${border},0 8px 0 rgba(255,199,222,.4),0 14px 24px rgba(196,87,127,.1)`}
-                opacity={unlocked ? 1 : 0.62}
-              >
-                <Box borderRadius="21px" background={tint} px="14px" pt="16px" pb="12px" textAlign="center">
-                  {unlocked ? (
-                    <Box
-                      w="86px"
-                      h="86px"
-                      mx="auto"
-                      borderRadius="999px"
-                      bg="white"
-                      display="flex"
-                      alignItems="center"
-                      justifyContent="center"
-                      boxShadow="0 0 0 4px #fff,0 0 0 6px rgba(255,255,255,.9),0 4px 10px rgba(196,87,127,.15)"
-                    >
-                      <Text fontSize="40px" lineHeight="1">
-                        {badge.icon}
-                      </Text>
-                    </Box>
-                  ) : (
-                    <Box
-                      w="86px"
-                      h="86px"
-                      mx="auto"
-                      borderRadius="999px"
-                      bg="#EFE9EC"
-                      border="3px solid white"
-                      display="flex"
-                      alignItems="center"
-                      justifyContent="center"
-                      style={{ filter: "grayscale(1)" }}
-                    >
-                      <Text fontSize="34px" lineHeight="1">
-                        🔒
-                      </Text>
-                    </Box>
-                  )}
-
-                  <Text
-                    fontFamily="'Jersey 25', cursive"
-                    fontSize="24px"
-                    color={unlocked ? "#C0577E" : "#C2B4BD"}
-                    mt="10px"
-                  >
-                    {badge.name}
-                  </Text>
-
-                  <Text
-                    fontSize="11.5px"
-                    fontWeight="600"
-                    color={unlocked ? "#A08B9B" : "#C7BCC4"}
-                    mt="3px"
-                    minH="32px"
-                  >
-                    {badge.desc}
-                  </Text>
-
-                  <Box
-                    mt="10px"
-                    pt="8px"
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                    gap="6px"
-                    style={{ borderTop: "2px dotted rgba(255,255,255,.9)" }}
-                  >
-                    <Image src="/Llama1.png" alt="" boxSize="18px" objectFit="contain" />
-                    <Text fontFamily="'Jersey 25', cursive" fontSize="16px" color="#C9A6D9">
-                      SoftSpace
-                    </Text>
-                  </Box>
-                </Box>
-              </Box>
-
+            <article key={badge.id} className={`ss-sticker ${unlocked ? "is-on" : ""}`}
+              style={{ ["--tint" as string]: TINTS[i % TINTS.length], ["--tilt" as string]: `${unlocked ? TILTS[i % TILTS.length] : 0}deg` }}>
+              <div className="ss-sticker__die">
+                <div className="ss-sticker__medal">
+                  <PixelIcon name={unlocked ? badgePixelIcon(badge.id) : "ui_lock"} size={unlocked ? 64 : 48} label={unlocked ? badge.name : "Locked"} />
+                </div>
+                <h3 className="ss-sticker__name">{badge.name}</h3>
+                <p className="ss-sticker__desc">{badge.desc}</p>
+              </div>
               {unlocked ? (
-                <Box
-                  as="button"
-                  mt="10px"
-                  w="full"
-                  py="8px"
-                  borderRadius="999px"
-                  background="linear-gradient(135deg,#FFC2DA,#CDB4F6)"
-                  border="2px solid white"
-                  boxShadow="0 4px 0 rgba(196,87,127,.2)"
-                  fontFamily="'Jersey 25', cursive"
-                  fontSize="14px"
-                  color="white"
-                  textAlign="center"
-                  cursor="pointer"
-                  style={{ textShadow: "0 2px 0 rgba(196,87,127,.3)" }}
-                >
-                  ⤓ Download sticker
-                </Box>
+                <SoftButton size="sm" variant="secondary" block loading={busy === badge.id} onClick={() => download(badge.id, badge.name, badge.desc)}>
+                  Download
+                </SoftButton>
               ) : (
-                <Box
-                  mt="10px"
-                  w="full"
-                  py="8px"
-                  borderRadius="999px"
-                  background="#F4F1F3"
-                  textAlign="center"
-                  fontSize="12px"
-                  fontWeight="700"
-                  color="#B7A9B1"
-                >
-                  locked
-                </Box>
+                <div className="ss-sticker__locked">Locked</div>
               )}
-            </Box>
+            </article>
           );
         })}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 };
 

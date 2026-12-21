@@ -30,7 +30,7 @@ const formatUpcoming = (dueDate: string) => {
 };
 
 export const DUE_BUCKET_STYLE: Record<DueBucket, DueBucketStyle> = {
-  overdue: { label: () => "Overdue", bg: "#fef2f2", border: "#fecaca", fg: "#b91c1c", dot: "#ef4444" },
-  today: { label: () => "Due today", bg: "#fff1f2", border: "#fbc9d2", fg: "#be123c", dot: "#f43f5e" },
-  upcoming: { label: formatUpcoming, bg: "#fff7ed", border: "#fed7aa", fg: "#c2410c", dot: "#f97316" },
+  overdue: { label: () => "Overdue", bg: "var(--ss-danger-50)", border: "var(--ss-danger)", fg: "var(--ss-danger-ink)", dot: "var(--ss-danger-ink)" },
+  today: { label: () => "Due today", bg: "var(--ss-pink-50)", border: "var(--ss-pink)", fg: "var(--ss-pink-ink)", dot: "var(--ss-pink-deep)" },
+  upcoming: { label: formatUpcoming, bg: "var(--ss-blue-50)", border: "var(--ss-blue)", fg: "var(--ss-blue-ink)", dot: "var(--ss-blue-deep)" },
 };

@@ -10,8 +10,9 @@ export const STATUS_CONFIG: Record<TaskStatus, { label: string; icon: ReactNode 
   done:        { label: "Done",        icon: <CheckCircle2 size={11} /> },
 };
 
-export const STATUS_STYLE: Record<TaskStatus, { bg: string; color: string }> = {
-  not_started: { bg: "#F6F0FF", color: "#8A6BD1" },
-  in_progress: { bg: "#FFF7ED", color: "#C2410C" },
-  done:        { bg: "#EDFBF1", color: "#0E9F6E" },
+/** bg = soft wash, color = readable ink (also used as the chart/dot colour), fill = chart slice colour */
+export const STATUS_STYLE: Record<TaskStatus, { bg: string; color: string; fill: string }> = {
+  not_started: { bg: "var(--ss-lavender-50)", color: "var(--ss-lavender-ink)", fill: "var(--ss-lavender-deep)" },
+  in_progress: { bg: "var(--ss-yellow-50)",   color: "var(--ss-yellow-ink)",   fill: "var(--ss-yellow)" },
+  done:        { bg: "var(--ss-matcha-50)",   color: "var(--ss-matcha-ink)",   fill: "var(--ss-matcha-deep)" },
 };

@@ -1,307 +1,93 @@
-import {
-  Box,
-  Button,
-  Textarea,
-  VStack,
-  HStack,
-  Text,
-  IconButton,
-  SimpleGrid,
-  Image,
-} from "@chakra-ui/react";
-import { useState } from "react";
-import { X, Plus } from "lucide-react";
+import { useState, type Dispatch, type SetStateAction } from "react";
+import { X } from "lucide-react";
+import SoftSpaceCard from "./ui/SoftSpaceCard";
+import SoftButton from "./ui/SoftButton";
+import EmptyState from "./ui/EmptyState";
+import PixelIcon, { isPixelIconName, type PixelIconName } from "./ui/PixelIcon";
 import { recordStickyNoteAdded } from "../lib/achievements";
+import type { StickyNote } from "../lib/useStickyNotes";
+import "./sticky.css";
 
 const PALETTES = [
-  { bg: "#fce4ec", dot: "#f48fb1", label: "Rose"     },
-  { bg: "#f3e5f5", dot: "#ce93d8", label: "Lavender" },
-  { bg: "#e3f2fd", dot: "#90caf9", label: "Sky"      },
-  { bg: "#e8f5e9", dot: "#a5d6a7", label: "Mint"     },
-  { bg: "#fffde7", dot: "#fff176", label: "Lemon"    },
-  { bg: "#fff3e0", dot: "#ffcc80", label: "Peach"    },
+  { bg: "var(--ss-yellow-50)", tape: "var(--ss-yellow)", label: "Lemon" },
+  { bg: "var(--ss-pink-50)", tape: "var(--ss-pink)", label: "Rose" },
+  { bg: "var(--ss-matcha-50)", tape: "var(--ss-matcha)", label: "Matcha" },
+  { bg: "var(--ss-blue-50)", tape: "var(--ss-blue)", label: "Sky" },
+  { bg: "var(--ss-lavender-50)", tape: "var(--ss-lavender)", label: "Lavender" },
 ];
+const STICKERS: PixelIconName[] = ["heart", "star", "strawberry", "matcha_latte", "cat", "sunflower", "ribbon_bow", "crescent_moon"];
 
-const EMOJIS = ["✨", "🌸", "🍵", "💖", "🎀", "🌙", "⭐", "🍓"];
-
-interface Note {
-  id: number;
-  text: string;
-  bgColor: string;
-  textColor: string;
-}
-
-interface Props {
-  notes: Note[];
-  setNotes: React.Dispatch<React.SetStateAction<Note[]>>;
-}
-
-// Resolve Chakra token bg to hex for notes created before this redesign
-const resolveColor = (color: string) => {
-  const MAP: Record<string, string> = {
-    "pink.100": "#fce4ec", "purple.100": "#f3e5f5",
-    "blue.100": "#e3f2fd", "green.100": "#e8f5e9",
-    "yellow.100": "#fffde7", "orange.100": "#fff3e0",
+/** Map notes saved by older versions (Chakra tokens / old hexes) onto the new palette. */
+const resolvePalette = (color: string) => {
+  const legacy: Record<string, string> = {
+    "pink.100": "Rose", "purple.100": "Lavender", "blue.100": "Sky", "green.100": "Matcha", "yellow.100": "Lemon", "orange.100": "Lemon",
+    "#fffde7": "Lemon", "#fff3e0": "Lemon", "var(--ss-pink-50)": "Rose", "var(--ss-lavender-50)": "Lavender", "var(--ss-blue-50)": "Sky", "var(--ss-matcha-50)": "Matcha",
   };
-  return MAP[color] ?? color;
+  return PALETTES.find((p) => p.bg === color) ?? PALETTES.find((p) => p.label === legacy[color]) ?? PALETTES[0];
 };
 
-const StickyNotes = ({ notes, setNotes }: Props) => {
-  const [newNote, setNewNote]       = useState("");
-  const [selectedBg, setSelectedBg] = useState(PALETTES[0].bg);
+type Note = StickyNote & { sticker?: string };
+interface Props { notes: Note[]; setNotes: Dispatch<SetStateAction<Note[]>> }
 
-  const addNote = () => {
-    if (!newNote.trim()) return;
-    setNotes([
-      { id: Date.now(), text: newNote, bgColor: selectedBg, textColor: "gray.800" },
-      ...notes,
-    ]);
-    setNewNote("");
+const StickyNotes = ({ notes, setNotes }: Props) => {
+  const [text, setText] = useState("");
+  const [palette, setPalette] = useState(PALETTES[0]);
+  const [sticker, setSticker] = useState<PixelIconName>("heart");
+
+  const add = () => {
+    if (!text.trim()) return;
+    setNotes((prev) => [{ id: Date.now(), text: text.trim(), bgColor: palette.bg, textColor: "ink", sticker }, ...prev]);
+    setText("");
     recordStickyNoteAdded();
   };
-
-  const deleteNote = (id: number) => setNotes(notes.filter((n) => n.id !== id));
-
-  const activePalette = PALETTES.find((p) => p.bg === selectedBg) ?? PALETTES[0];
+  const remove = (id: number) => setNotes((prev) => prev.filter((n) => n.id !== id));
 
   return (
-    <Box
-      bg="white"
-      borderRadius="24px"
-      border="2.5px solid"
-      borderColor="#FFDDEB"
-      boxShadow="0 6px 0 rgba(255,199,222,.45)"
-      overflow="hidden"
-    >
-      {/* ── Header ── */}
-      <Box
-        background="linear-gradient(135deg,#FFC2DA,#D9BFF7)"
-        px={5} pt={4} pb={4}
-        position="relative"
-        overflow="hidden"
-      >
-        <HStack gap={3} position="relative">
-          <Box
-            w="42px" h="42px" borderRadius="14px"
-            bg="rgba(255,255,255,.35)"
-            display="flex" alignItems="center" justifyContent="center"
-            flexShrink={0}
-          >
-            <Image src="/icons/StickyNote.png" alt="Notes" boxSize="24px" objectFit="contain" />
-          </Box>
-          <VStack align="start" gap={0}>
-            <Text fontFamily="'Jersey 25', cursive" fontSize="24px" color="white" letterSpacing=".6px" textShadow="0 2px 0 rgba(196,87,127,.3)" lineHeight="1.1">
-              Sticky Notes
-            </Text>
-            <Text fontSize="10.5px" color="rgba(255,255,255,.9)" fontWeight="700">
-              Little reminders to self
-            </Text>
-          </VStack>
-        </HStack>
-      </Box>
+    <SoftSpaceCard icon="sticky_note" tone="yellow" title="Sticky Notes" subtitle="Little reminders to self" bodyPadding="14px 16px 18px"
+      badge={notes.length ? `${notes.length} pinned` : undefined}>
+      <form className="ss-sticky ss-sticky--compose" style={{ background: palette.bg, ["--tape" as string]: palette.tape }}
+        onSubmit={(e) => { e.preventDefault(); add(); }}>
+        <span className="ss-sticky__tape" aria-hidden />
+        <label htmlFor="sticky-new" className="ss-sr-only">New sticky note</label>
+        <textarea id="sticky-new" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="Write something kind…"
+          onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) add(); }} />
+        <div className="ss-sticky__row">
+          <div className="ss-sticky__stickers" role="radiogroup" aria-label="Sticker">
+            {STICKERS.map((s) => (
+              <button key={s} type="button" role="radio" aria-checked={s === sticker} aria-label={s.replace(/_/g, " ")} onClick={() => setSticker(s)}>
+                <PixelIcon name={s} size={24} />
+              </button>
+            ))}
+          </div>
+          <SoftButton type="submit" size="sm" icon="ui_plus" disabled={!text.trim()}>Pin</SoftButton>
+        </div>
+      </form>
 
-      <Box px={5} pt={4} pb={5}>
-        {/* ── Compose area ── */}
-        <Box
-          bg={selectedBg}
-          borderRadius="2xl"
-          overflow="hidden"
-          boxShadow="0 4px 16px rgba(0,0,0,0.08)"
-          mb={4}
-          position="relative"
-        >
-          {/* Top strip — slightly darker */}
-          <Box
-            h="8px"
-            style={{ background: activePalette.dot }}
-            opacity={0.6}
-          />
+      <div className="ss-sticky__colors" role="radiogroup" aria-label="Note colour">
+        {PALETTES.map((p) => (
+          <button key={p.label} type="button" role="radio" aria-checked={p.label === palette.label} aria-label={p.label}
+            style={{ background: p.bg, ["--ring" as string]: p.tape }} onClick={() => setPalette(p)} />
+        ))}
+      </div>
 
-          {/* Pin dot */}
-          <Box
-            position="absolute" top="14px" left="50%" transform="translateX(-50%)"
-            w="10px" h="10px" borderRadius="full"
-            bg={activePalette.dot}
-            boxShadow="0 1px 4px rgba(0,0,0,0.2)"
-            zIndex={1}
-          />
-
-          <Box px={4} pt={5} pb={3}>
-            <Textarea
-              value={newNote}
-              onChange={(e) => setNewNote(e.target.value)}
-              placeholder="Write something cute..."
-              bg="transparent"
-              border="none"
-              borderRadius="none"
-              resize="none"
-              rows={3}
-              fontSize="sm"
-              color="gray.700"
-              _placeholder={{ color: "blackAlpha.400" }}
-              _focus={{ outline: "none", boxShadow: "none" }}
-              p={0}
-            />
-
-            {/* Fold corner */}
-            <Box
-              position="absolute" bottom={0} right={0}
-              w={0} h={0}
-              style={{
-                borderStyle: "solid",
-                borderWidth: "0 0 22px 22px",
-                borderColor: `transparent transparent ${activePalette.dot}88 transparent`,
-              }}
-            />
-
-            <HStack justify="space-between" mt={2}>
-              {/* Emoji shortcuts */}
-              <HStack gap={0}>
-                {EMOJIS.slice(0, 6).map((e) => (
-                  <Box
-                    key={e}
-                    as="button"
-                    px={1}
-                    py="2px"
-                    fontSize="md"
-                    borderRadius="md"
-                    cursor="pointer"
-                    transition="transform 0.1s"
-                    _hover={{ transform: "scale(1.3)" }}
-                    onClick={() => setNewNote((p) => p + e)}
-                  >
-                    {e}
-                  </Box>
-                ))}
-              </HStack>
-
-              <Button
-                size="sm"
-                borderRadius="xl"
-                bg={activePalette.dot}
-                color="white"
-                fontWeight="800"
-                boxShadow="0 2px 8px rgba(0,0,0,0.15)"
-                _hover={{ opacity: 0.85 }}
-                onClick={addNote}
-                gap={1}
-              >
-                <Plus size={14} /> Pin
-              </Button>
-            </HStack>
-          </Box>
-        </Box>
-
-        {/* ── Colour picker ── */}
-        <HStack gap={2} mb={4} justify="center">
-          {PALETTES.map((p) => (
-            <Box
-              key={p.bg}
-              as="button"
-              w="22px" h="22px"
-              borderRadius="full"
-              bg={p.bg}
-              border="2.5px solid"
-              borderColor={selectedBg === p.bg ? p.dot : "transparent"}
-              boxShadow={selectedBg === p.bg ? `0 0 0 2px ${p.dot}55` : "none"}
-              cursor="pointer"
-              transition="all 0.15s"
-              _hover={{ transform: "scale(1.25)" }}
-              onClick={() => setSelectedBg(p.bg)}
-            />
-          ))}
-        </HStack>
-
-        {/* ── Notes grid ── */}
-        {notes.length === 0 ? (
-          <Box
-            py={6} textAlign="center"
-            borderRadius="2xl" border="1.5px dashed"
-            borderColor="pink.100"
-          >
-            <Text fontSize="xl" mb={1}>📌</Text>
-            <Text fontSize="sm" color="gray.400" fontWeight="bold">
-              No notes yet — pin one above!
-            </Text>
-          </Box>
-        ) : (
-          <SimpleGrid columns={2} gap={3}>
-            {notes.map((note) => {
-              const bg = resolveColor(note.bgColor);
-              const palette = PALETTES.find((p) => p.bg === bg) ?? PALETTES[0];
-              return (
-                <Box
-                  key={note.id}
-                  bg={bg}
-                  borderRadius="2xl"
-                  overflow="hidden"
-                  boxShadow="0 4px 12px rgba(0,0,0,0.07)"
-                  position="relative"
-                  transition="transform 0.2s"
-                  _hover={{ transform: "rotate(1.5deg) translateY(-2px)" }}
-                  className="group"
-                >
-                  {/* Top colour strip */}
-                  <Box h="6px" style={{ background: palette.dot }} opacity={0.7} />
-
-                  {/* Pin */}
-                  <Box
-                    position="absolute" top="10px" left="50%"
-                    transform="translateX(-50%)"
-                    w="8px" h="8px" borderRadius="full"
-                    bg={palette.dot}
-                    boxShadow="0 1px 3px rgba(0,0,0,0.2)"
-                    zIndex={1}
-                  />
-
-                  {/* Fold corner */}
-                  <Box
-                    position="absolute" bottom={0} right={0}
-                    w={0} h={0}
-                    style={{
-                      borderStyle: "solid",
-                      borderWidth: "0 0 18px 18px",
-                      borderColor: `transparent transparent ${palette.dot}77 transparent`,
-                    }}
-                  />
-
-                  <Box px={3} pt={5} pb={4}>
-                    <Text
-                      fontSize="xs"
-                      color="gray.700"
-                      whiteSpace="pre-wrap"
-                      lineHeight="1.6"
-                      fontWeight="600"
-                    >
-                      {note.text}
-                    </Text>
-                  </Box>
-
-                  <IconButton
-                    aria-label="Delete"
-                    size="xs"
-                    variant="ghost"
-                    position="absolute"
-                    top="6px"
-                    right="4px"
-                    opacity={0}
-                    _groupHover={{ opacity: 1 }}
-                    onClick={() => deleteNote(note.id)}
-                    color="gray.500"
-                    _hover={{ bg: "whiteAlpha.700", color: "red.400" }}
-                    minW="auto"
-                    h="auto"
-                    p={1}
-                  >
-                    <X size={11} />
-                  </IconButton>
-                </Box>
-              );
-            })}
-          </SimpleGrid>
-        )}
-      </Box>
-    </Box>
+      {notes.length === 0 ? (
+        <EmptyState icon="sticky_note" size={32} title="No notes yet" text="Pin your first little reminder above." />
+      ) : (
+        <div className="ss-sticky__grid">
+          {notes.map((note, i) => {
+            const p = resolvePalette(note.bgColor);
+            return (
+              <article key={note.id} className="ss-sticky" style={{ background: p.bg, ["--tape" as string]: p.tape, ["--tilt" as string]: `${[-1.6, 1.2, -0.8, 1.8][i % 4]}deg` }}>
+                <span className="ss-sticky__tape" aria-hidden />
+                {isPixelIconName(note.sticker) && <PixelIcon name={note.sticker} size={24} className="ss-sticky__sticker" />}
+                <p>{note.text}</p>
+                <button className="ss-sticky__del" aria-label="Delete note" onClick={() => remove(note.id)}><X size={14} /></button>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </SoftSpaceCard>
   );
 };
 

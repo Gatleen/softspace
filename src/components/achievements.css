@@ -1,0 +1,19 @@
+.ss-ach__summary { display: flex; align-items: center; gap: 14px; padding: 16px 18px; margin-bottom: 22px; }
+.ss-ach__count { font-size: 15px; font-weight: 700; color: var(--ss-ink-2); }
+.ss-ach__count b { font-family: var(--ss-font-display); font-weight: 400; font-size: 30px; color: var(--ss-ink); margin-right: 4px; }
+.ss-ach__pct { font-family: var(--ss-font-display); font-size: 40px; color: var(--ss-yellow-ink); }
+.ss-ach__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 22px 18px; }
+.ss-sticker { display: flex; flex-direction: column; gap: 10px; animation: ss-fade-up var(--ss-dur-3) var(--ss-ease-out) both; }
+.ss-sticker__die {
+  flex: 1; text-align: center; padding: 16px 12px 14px; border-radius: 22px; background: var(--ss-paper);
+  border: 2px solid var(--ss-line-2); transform: rotate(var(--tilt)); transition: transform var(--ss-dur-2) var(--ss-ease);
+}
+.ss-sticker.is-on .ss-sticker__die { background: var(--tint); border-color: var(--ss-line-ink); box-shadow: 0 0 0 6px var(--ss-paper), 0 0 0 8px var(--ss-line-2), 0 8px 0 4px rgba(110,80,57,.08); }
+.ss-sticker.is-on:hover .ss-sticker__die { transform: rotate(0deg) translateY(-4px) scale(1.02); }
+.ss-sticker__medal { width: 92px; height: 92px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--ss-paper); border: 2px solid var(--ss-line-ink); }
+.ss-sticker:not(.is-on) .ss-sticker__medal { background: var(--ss-bg-2); border-style: dashed; border-color: var(--ss-line-2); opacity: .8; }
+.ss-sticker__name { margin: 10px 0 2px; font-family: var(--ss-font-display); font-weight: 400; font-size: 22px; line-height: 1.05; color: var(--ss-ink); }
+.ss-sticker:not(.is-on) .ss-sticker__name { color: var(--ss-ink-3); }
+.ss-sticker__desc { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--ss-ink-2); line-height: 1.35; }
+.ss-sticker:not(.is-on) .ss-sticker__desc { color: var(--ss-ink-3); }
+.ss-sticker__locked { text-align: center; font-size: 12px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ss-ink-4); padding: 7px; border-radius: var(--ss-r-sm); border: 2px dashed var(--ss-line); }
