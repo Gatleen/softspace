@@ -1,73 +1,70 @@
-# React + TypeScript + Vite
+# SoftSpace
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A cozy little digital sanctuary: tasks, journaling, focus sessions, mood check-ins,
+learning and money diaries, badges, friends, and a cozy arcade, all wrapped in one
+pastel, pixel-art world.
 
-Currently, two official plugins are available:
+![Pixel-art collection](docs/pixel-art-collection.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Running it
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # type-check + production build into dist/
+npm run preview    # serve the production build
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Environment (unchanged from before): create `.env.local` with
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_ANON_KEY=...
+```
+
+The Jira sync still runs through the Vercel function in `api/jira-tasks.ts`.
+
+## Project map
+
+| Path | What lives there |
+|---|---|
+| `src/styles/tokens.css` | **Design tokens**: colours, type, radius, shadow, motion, focus ring, reduced-motion rules |
+| `src/theme.ts` | Chakra system wired to the same tokens |
+| `src/components/ui/` | Shared kit: `SoftButton`, `SoftSpaceCard`, `Segmented`, `Modal`, `EmptyState`, `ToastHost`, `PixelIcon`, `SectionHeader`, `RoomBanner`, `PageLoading` |
+| `src/components/shell/` | App shell (sidebar / mobile tab bar), `PageHeader` |
+| `src/lib/routes.ts` | One place that defines every page: label, title, blurb, icon, group, tone |
+| `src/lib/useHashRoute.ts` | Hash router: `#/tasks`, `#/games`… (refresh-safe, back-button friendly) |
+| `src/lib/pixelIcons.generated.ts` | Auto-generated map of every pixel icon → sprite cell |
+| `src/lib/memoryDecks.ts`, `src/lib/memoryGame.ts` | Sticker Match decks, difficulties, scoring and persistence |
+| `src/lib/reminderStore.ts` | Shared reminder list + app-wide scheduler |
+| `src/lib/ambient.ts` | Focus-mode soundscapes (MP3 if present, otherwise synthesised) |
+| `src/lib/toast.ts` | `notify({...})` — friendly toasts from anywhere |
+| `public/pixel/` | Pixel art: `icons/*.png` (32×32 each) + `softspace-icons.png` sprite sheet |
+| `tools/pixel-art/` | The generator for the whole icon collection (see its README) |
+
+## Using a pixel icon
+
+```tsx
+import PixelIcon from "./components/ui/PixelIcon";
+
+<PixelIcon name="matcha_latte" size={32} />          // decorative
+<PixelIcon name="ui_trophy" size={48} label="Trophy" /> // meaningful → announced to screen readers
+```
+
+Sizes that are multiples of 16 (16, 32, 48, 64…) keep every pixel perfectly square.
+
+## Data & persistence
+
+Supabase tables and columns are untouched. A few things that previously vanished on
+refresh now persist **on the device** (localStorage):
+
+| Key | Feature |
+|---|---|
+| `softspace_sticky_notes_v1` | Sticky notes |
+| `softspace_calendar_events_v1` | Calendar moments |
+| `softspace_memory_v2` | Sticker Match best scores, stats, in-progress game |
+| `softspace_focus_prefs_v1` | Focus length, scene, soundscape, volume |
+| `softspace_entered` (session) | Skip the intro after a refresh in the same tab |
+
+See [`docs/REDESIGN.md`](docs/REDESIGN.md) for the full list of changes.

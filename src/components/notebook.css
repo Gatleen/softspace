@@ -1,0 +1,3 @@
+.ss-savestate { align-self: center; font-size: 12.5px; font-weight: 700; color: var(--ss-ink-3); }
+@media (hover: none) { .ss-att .ss-att__ctrl { opacity: 1 !important; } }
+.ss-att:focus-within .ss-att__ctrl { opacity: 1 !important; }

@@ -1,112 +1,62 @@
-import { Box, Image, Text } from "@chakra-ui/react";
 import type { ReactNode } from "react";
+import PixelIcon, { isPixelIconName, type PixelIconName } from "./PixelIcon";
+import "./ui.css";
+
+export type CardTone = "cream" | "pink" | "matcha" | "yellow" | "blue" | "lavender" | "sage";
+
+const TONE_WASH: Record<CardTone, string> = {
+  cream: "var(--ss-paper-2)",
+  pink: "var(--ss-pink-50)",
+  matcha: "var(--ss-matcha-50)",
+  yellow: "var(--ss-yellow-50)",
+  blue: "var(--ss-blue-50)",
+  lavender: "var(--ss-lavender-50)",
+  sage: "var(--ss-sage-50)",
+};
 
 interface SoftSpaceCardProps {
-  /** Icon shown in the gradient header's rounded icon box */
-  icon?: string;
+  /** A PixelIconName (preferred) or an image path for legacy icons */
+  icon?: PixelIconName | string;
   title?: string;
   subtitle?: string;
   /** Trailing pill text on the right of the header, e.g. "1 to do" */
   badge?: string;
   /** Custom trailing header content (overrides `badge`) */
   headerRight?: ReactNode;
-  borderColor?: string;
-  shadowColor?: string;
-  headerGradient?: string;
-  /** Skip the gradient header entirely (plain white card) */
+  tone?: CardTone;
+  /** Skip the header entirely */
   headerless?: boolean;
   bodyPadding?: string;
+  className?: string;
   children?: ReactNode;
+  /** @deprecated kept for backwards compatibility — tones replace free colours */
+  borderColor?: string;
+  /** @deprecated */
+  shadowColor?: string;
+  /** @deprecated */
+  headerGradient?: string;
 }
 
-/**
- * The white card / colored-border / offset-shadow / gradient-header pattern
- * repeated across the SoftSpace mockup (dashboard widgets + most secondary pages).
- */
+/** The standard SoftSpace "paper" card with an optional tinted header strip. */
 const SoftSpaceCard = ({
-  icon,
-  title,
-  subtitle,
-  badge,
-  headerRight,
-  borderColor = "#FFDDEB",
-  shadowColor = "rgba(255,199,222,.45)",
-  headerGradient = "linear-gradient(135deg,#FFC2DA,#D9BFF7)",
-  headerless = false,
-  bodyPadding = "16px 18px 20px",
-  children,
-}: SoftSpaceCardProps) => {
-  return (
-    <Box
-      bg="white"
-      border="2.5px solid"
-      borderColor={borderColor}
-      borderRadius="24px"
-      boxShadow={`0 6px 0 ${shadowColor}`}
-      overflow="hidden"
-    >
-      {!headerless && (title || icon) && (
-        <Box
-          px={{ base: "14px", md: "20px" }}
-          py={{ base: "12px", md: "16px" }}
-          background={headerGradient}
-          display="flex"
-          alignItems="center"
-          gap={{ base: "8px", md: "12px" }}
-        >
-          {icon && (
-            <Box
-              w={{ base: "34px", md: "42px" }}
-              h={{ base: "34px", md: "42px" }}
-              borderRadius="14px"
-              bg="rgba(255,255,255,.35)"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              flexShrink={0}
-            >
-              <Image src={icon} alt="" boxSize={{ base: "20px", md: "26px" }} objectFit="contain" />
-            </Box>
-          )}
-          <Box flex="1" minW={0}>
-            {title && (
-              <Text
-                fontFamily="'Jersey 25', cursive"
-                fontSize={{ base: "19px", md: "24px" }}
-                color="white"
-                letterSpacing=".6px"
-                textShadow="0 2px 0 rgba(196,87,127,.3)"
-                lineHeight="1.1"
-              >
-                {title}
-              </Text>
-            )}
-            {subtitle && (
-              <Text fontSize="10.5px" fontWeight="700" color="rgba(255,255,255,.9)">
-                {subtitle}
-              </Text>
-            )}
-          </Box>
-          {headerRight}
-          {!headerRight && badge && (
-            <Box
-              px="12px"
-              py="5px"
-              borderRadius="999px"
-              bg="rgba(255,255,255,.4)"
-              fontSize="11px"
-              fontWeight="800"
-              color="white"
-              flexShrink={0}
-            >
-              {badge}
-            </Box>
-          )}
-        </Box>
-      )}
-      <Box p={bodyPadding}>{children}</Box>
-    </Box>
-  );
-};
+  icon, title, subtitle, badge, headerRight, tone = "cream", headerless = false,
+  bodyPadding = "16px 18px 20px", className, children,
+}: SoftSpaceCardProps) => (
+  <section className={`ss-card ${className ?? ""}`}>
+    {!headerless && (title || icon) && (
+      <header className="ss-card__head" style={{ ["--head-bg" as string]: TONE_WASH[tone] }}>
+        {icon && (isPixelIconName(icon)
+          ? <PixelIcon name={icon} size={32} />
+          : <img src={icon} alt="" width={30} height={30} className="ss-pixel" style={{ objectFit: "contain" }} />)}
+        <div style={{ minWidth: 0, flex: 1 }}>
+          {title && <h3 className="ss-card__title">{title}</h3>}
+          {subtitle && <div className="ss-card__sub">{subtitle}</div>}
+        </div>
+        {headerRight ?? (badge && <span className="ss-chip ss-card__badge">{badge}</span>)}
+      </header>
+    )}
+    <div style={{ padding: bodyPadding }}>{children}</div>
+  </section>
+);
 
 export default SoftSpaceCard;

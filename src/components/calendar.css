@@ -1,0 +1,19 @@
+.ss-iconbtn { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: var(--ss-r-sm); border: 2px solid var(--ss-line-2); background: var(--ss-paper); color: var(--ss-ink-2); cursor: pointer; transition: background var(--ss-dur-2), transform var(--ss-dur-1); }
+.ss-iconbtn:hover { background: var(--ss-paper-2); color: var(--ss-ink); transform: translateY(-1px); }
+.ss-iconbtn:active { transform: translateY(1px); }
+.ss-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.ss-cal__dow { text-align: center; font-size: 11px; font-weight: 900; letter-spacing: .5px; color: var(--ss-ink-3); padding: 2px 0 6px; text-transform: uppercase; }
+.ss-cal__day {
+  position: relative; aspect-ratio: 1 / 1; min-height: 34px; border-radius: var(--ss-r-sm); border: 1.5px solid var(--ss-line); background: var(--ss-paper-2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+  font-size: 13.5px; font-weight: 800; color: var(--ss-ink-2); transition: transform var(--ss-dur-1) var(--ss-ease), background var(--ss-dur-2), border-color var(--ss-dur-2);
+}
+.ss-cal__day:hover { transform: translateY(-2px); border-color: var(--ss-line-2); background: var(--ss-paper); }
+.ss-cal__day.is-weekend { color: var(--ss-lavender-ink); }
+.ss-cal__day.is-today { background: var(--ss-pink); border: 2px solid var(--ss-line-ink); color: var(--ss-ink); box-shadow: 0 2px 0 var(--ss-line-ink); }
+.ss-cal__dots { display: flex; gap: 2px; }
+.ss-cal__dots i { width: 5px; height: 5px; border-radius: 2px; background: var(--ss-pink-ink); }
+.ss-cal__dots i:nth-child(2) { background: var(--ss-lavender-ink); }
+.ss-cal__dots i:nth-child(3) { background: var(--ss-blue-ink); }
+.ss-cal__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 200px; overflow: auto; }
+.ss-cal__list li { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 10px 12px; background: var(--ss-paper-2); border: 2px solid var(--ss-line); border-left: 6px solid var(--ss-blue-deep); border-radius: var(--ss-r-md); }

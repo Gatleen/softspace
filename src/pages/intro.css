@@ -1,0 +1,38 @@
+/* Shared scene for Start / Sign-in / Loading */
+.ss-scene { position: relative; min-height: 100dvh; width: 100%; display: grid; place-items: center; padding: 24px 16px; overflow: hidden; }
+.ss-scene__float { position: absolute; pointer-events: none; animation: ss-float var(--d, 6s) ease-in-out infinite; animation-delay: var(--delay, 0s); opacity: .95; }
+@media (max-width: 640px) { .ss-scene__float--hide-sm { display: none; } }
+.ss-sign { position: relative; padding: 10px; background: var(--ss-yellow-50); border: 3px solid var(--ss-line-ink); border-radius: 22px; box-shadow: 0 8px 0 var(--ss-line-ink); }
+.ss-sign::before, .ss-sign::after { content: ""; position: absolute; top: -40px; width: 4px; height: 40px; background: var(--ss-cocoa); border: 2px solid var(--ss-line-ink); border-bottom: 0; }
+.ss-sign::before { left: 22%; } .ss-sign::after { right: 22%; }
+.ss-sign__inner { padding: 14px 28px 16px; background: var(--ss-paper); border: 2px dashed var(--ss-line-2); border-radius: 14px; text-align: center; }
+.ss-wordmark { font-family: var(--ss-font-display); font-size: clamp(56px, 11vw, 104px); line-height: .9; color: var(--ss-pink-ink); letter-spacing: 2px; text-shadow: 0 4px 0 var(--ss-pink); margin: 0; font-weight: 400; }
+.ss-tagline { font-size: 12px; font-weight: 900; letter-spacing: 6px; color: var(--ss-ink-3); text-transform: uppercase; margin-top: 6px; }
+.ss-lumi { width: clamp(130px, 22vw, 190px); height: auto; animation: ss-float 5s ease-in-out infinite; filter: drop-shadow(0 10px 0 rgba(110,80,57,.12)); }
+.ss-shelf-row { display: flex; gap: 12px; justify-content: center; margin-top: 18px; }
+.ss-shelf-row > span { animation: ss-bob 3s ease-in-out infinite; }
+.ss-shelf-row > span:nth-child(2n) { animation-delay: .4s; }
+
+/* sign-in */
+.ss-auth { width: min(920px, 100%); display: grid; grid-template-columns: 1fr 1fr; background: var(--ss-paper); border: 3px solid var(--ss-line-ink); border-radius: var(--ss-r-lg); box-shadow: 0 8px 0 var(--ss-line-ink); overflow: hidden; position: relative; z-index: 1; }
+@media (max-width: 860px) { .ss-auth { grid-template-columns: 1fr; } .ss-auth__brand { display: none !important; } }
+.ss-auth__brand { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 40px 32px; background: var(--ss-pink-50); border-right: 3px dashed var(--ss-line-2); text-align: center; }
+.ss-auth__form { padding: 34px 32px; display: flex; flex-direction: column; gap: 14px; }
+.ss-auth__title { margin: 4px 0 0; font-family: var(--ss-font-display); font-weight: 400; font-size: 42px; line-height: 1; color: var(--ss-ink); display: flex; align-items: center; gap: 10px; }
+.ss-auth__sub { margin: 0; font-size: 14px; font-weight: 700; color: var(--ss-ink-3); }
+.ss-field { position: relative; }
+.ss-field > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ss-ink-3); pointer-events: none; }
+.ss-field .ss-input { padding-left: 42px; }
+.ss-field__eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--ss-ink-3); cursor: pointer; padding: 6px; border-radius: 8px; display: grid; place-items: center; }
+.ss-field__eye:hover { background: var(--ss-cocoa-50); color: var(--ss-ink); }
+.ss-linkbtn { border: 0; background: transparent; color: var(--ss-ink-2); font-weight: 800; font-size: 14px; cursor: pointer; padding: 6px 10px; border-radius: 8px; text-decoration: underline; text-decoration-color: var(--ss-line-2); text-underline-offset: 4px; }
+.ss-linkbtn:hover { color: var(--ss-ink); text-decoration-color: var(--ss-pink-deep); }
+
+/* loading */
+.ss-load { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; position: relative; z-index: 1; transition: opacity .5s ease; }
+.ss-load__msg { font-family: var(--ss-font-display); font-size: clamp(30px, 5vw, 44px); line-height: 1.05; color: var(--ss-ink); min-height: 1.1em; }
+.ss-load__bar { width: min(340px, 80vw); height: 22px; }
+.ss-load__pct { font-size: 12px; font-weight: 900; letter-spacing: 2px; color: var(--ss-ink-3); }
+.ss-load__steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; }
+.ss-load__steps li { transition: transform var(--ss-dur-2) var(--ss-ease), filter var(--ss-dur-2), opacity var(--ss-dur-2); filter: grayscale(1); opacity: .35; }
+.ss-load__steps li.is-on { filter: none; opacity: 1; transform: translateY(-4px); }

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Box, Image, Text, Textarea } from "@chakra-ui/react";
-import SectionHeader from "./ui/SectionHeader";
 import SoftSpaceCard from "./ui/SoftSpaceCard";
 import { recordMoodLogged } from "../lib/achievements";
 
@@ -24,7 +23,7 @@ const MoodTracker = () => {
     {
       id: 1,
       name: "Adored",
-      color: "#FFC8DD",
+      color: "var(--ss-line-2)",
       image: "/moods/Adored.png",
       desc: "Feeling loved and cherished!",
       advice: "Share that love! Send a sweet text to someone you care about.",
@@ -41,7 +40,7 @@ const MoodTracker = () => {
     {
       id: 3,
       name: "Chill",
-      color: "#BDE0FE",
+      color: "var(--ss-blue)",
       image: "/moods/Chill.png",
       desc: "Just vibing in the soft zone.",
       advice: "Perfect time for a face mask or a cozy book.",
@@ -57,7 +56,7 @@ const MoodTracker = () => {
     {
       id: 5,
       name: "Disappointed",
-      color: "#FFAFCC",
+      color: "var(--ss-pink)",
       image: "/moods/Disappointed.png",
       desc: "Tomorrow is a fresh start.",
       advice:
@@ -222,7 +221,7 @@ const MoodTracker = () => {
       name: "Very Shocked",
       color: "#FF99C8",
       image: "/moods/VeryShocked.png",
-      desc: "Mind = Blown. ✨",
+      desc: "Mind = blown.",
       advice:
         "Deep breaths. Take a moment to sit down and let the news settle.",
     },
@@ -244,7 +243,6 @@ const MoodTracker = () => {
 
   return (
     <Box>
-      <SectionHeader title="How are you feeling?" />
 
       <Box
         display="flex"
@@ -268,16 +266,19 @@ const MoodTracker = () => {
                 return (
                   <Box
                     key={mood.id}
+                    as="button"
+                    aria-pressed={selected}
                     onClick={() => setSelectedMood(mood)}
                     p="10px 6px"
                     borderRadius="16px"
                     background={
                       selected
-                        ? "linear-gradient(135deg,#FFC2DA,#CDB4F6)"
-                        : "#FFF9FC"
+                        ? "var(--ss-pink)"
+                        : "var(--ss-paper-2)"
                     }
-                    border="2.5px solid"
-                    borderColor={selected ? "white" : "#FFE9F1"}
+                    border="2px solid"
+                    borderColor={selected ? "var(--ss-line-ink)" : "var(--ss-line)"}
+                    boxShadow={selected ? "0 3px 0 var(--ss-line-ink)" : "none"}
                     cursor="pointer"
                     textAlign="center"
                     transition="transform 0.15s"
@@ -293,7 +294,7 @@ const MoodTracker = () => {
                     <Text
                       fontSize="10px"
                       fontWeight="800"
-                      color={selected ? "white" : "#A08B9B"}
+                      color={selected ? "var(--ss-ink)" : "var(--ss-ink-3)"}
                       mt="4px"
                     >
                       {mood.name}
@@ -315,10 +316,10 @@ const MoodTracker = () => {
         >
           {/* Selected-mood detail card */}
           <Box
-            bg="white"
-            border="2.5px solid #FFDDEB"
-            borderRadius="24px"
-            boxShadow="0 6px 0 rgba(255,199,222,.45)"
+            bg="var(--ss-paper)"
+            border="2.5px solid var(--ss-line)"
+            borderRadius="var(--ss-r-lg)"
+            boxShadow="var(--ss-shadow)"
             p="24px"
             textAlign="center"
           >
@@ -332,15 +333,15 @@ const MoodTracker = () => {
                   objectFit="contain"
                 />
                 <Text
-                  fontFamily="'Jersey 25', cursive"
+                  fontFamily="var(--ss-font-display)"
                   fontSize="38px"
-                  color="#C0577E"
+                  color="var(--ss-pink-ink)"
                   lineHeight="1.1"
                   mt="6px"
                 >
                   {selectedMood.name}
                 </Text>
-                <Text fontSize="13.5px" fontWeight="700" color="#8A7690">
+                <Text fontSize="13.5px" fontWeight="700" color="var(--ss-ink-2)">
                   {selectedMood.desc}
                 </Text>
 
@@ -348,19 +349,19 @@ const MoodTracker = () => {
                   mt="16px"
                   p="14px 16px"
                   borderRadius="16px"
-                  background="linear-gradient(135deg,#FDF2F8,#F4EEFF)"
-                  border="2px solid #EEDCFB"
+                  background="var(--ss-paper-2)"
+                  border="2px solid var(--ss-line)"
                   textAlign="left"
                 >
                   <Text
                     fontSize="10px"
                     fontWeight="800"
                     letterSpacing="2px"
-                    color="#8A6BD1"
+                    color="var(--ss-lavender-ink)"
                   >
                     TINY ADVICE
                   </Text>
-                  <Text fontSize="13px" fontWeight="600" color="#5C4A63" mt="4px">
+                  <Text fontSize="13px" fontWeight="600" color="var(--ss-ink)" mt="4px">
                     {selectedMood.advice}
                   </Text>
                 </Box>
@@ -372,13 +373,13 @@ const MoodTracker = () => {
                   mt="14px"
                   p="12px 14px"
                   borderRadius="16px"
-                  border="2px dashed #FFC8DE"
+                  border="2px dashed var(--ss-line-2)"
                   textAlign="left"
                   minH="56px"
                   fontSize="13px"
-                  color="#5C4A63"
-                  _placeholder={{ color: "#C2AECF" }}
-                  _focus={{ borderColor: "#F27DAB" }}
+                  color="var(--ss-ink)"
+                  _placeholder={{ color: "var(--ss-ink-4)" }}
+                  _focus={{ borderColor: "var(--ss-pink-ink)" }}
                 />
 
                 <Box
@@ -387,17 +388,16 @@ const MoodTracker = () => {
                   mt="14px"
                   w="100%"
                   py="12px"
-                  background="linear-gradient(135deg,#FFC2DA,#CDB4F6)"
-                  border="2.5px solid white"
+                  background="var(--ss-pink)"
+                  border="2px solid var(--ss-line-ink)"
                   borderRadius="999px"
-                  boxShadow="0 5px 0 rgba(196,87,127,.22)"
+                  boxShadow="0 4px 0 var(--ss-line-ink)"
                   cursor="pointer"
                 >
                   <Text
-                    fontFamily="'Jersey 25', cursive"
+                    fontFamily="var(--ss-font-display)"
                     fontSize="20px"
-                    color="white"
-                    textShadow="0 2px 0 rgba(196,87,127,.3)"
+                    color="var(--ss-ink)"
                     letterSpacing=".5px"
                   >
                     Log this mood ♡
@@ -406,7 +406,7 @@ const MoodTracker = () => {
               </>
             ) : (
               <Text
-                color="#A08B9B"
+                color="var(--ss-ink-3)"
                 fontWeight="700"
                 fontSize="14px"
                 py="40px"
@@ -420,17 +420,17 @@ const MoodTracker = () => {
 
           {/* Recent check-ins */}
           <Box
-            bg="white"
-            border="2.5px solid #EEDCFB"
-            borderRadius="24px"
-            boxShadow="0 6px 0 rgba(205,180,246,.35)"
+            bg="var(--ss-paper)"
+            border="2.5px solid var(--ss-line)"
+            borderRadius="var(--ss-r-lg)"
+            boxShadow="var(--ss-shadow)"
             p="18px 20px"
           >
             <Text
               fontSize="10.5px"
               fontWeight="800"
               letterSpacing="2px"
-              color="#8A6BD1"
+              color="var(--ss-lavender-ink)"
               mb="12px"
             >
               RECENT CHECK-INS
@@ -446,8 +446,8 @@ const MoodTracker = () => {
                     gap="11px"
                     p="10px 12px"
                     borderRadius="14px"
-                    background="#FFF9FC"
-                    border="2px solid #FFE9F1"
+                    background="var(--ss-paper-2)"
+                    border="2px solid var(--ss-paper-2)"
                   >
                     <Image
                       src={h.mood.image}
@@ -457,13 +457,13 @@ const MoodTracker = () => {
                       flexShrink={0}
                     />
                     <Box flex="1" minW={0}>
-                      <Text fontSize="12.5px" fontWeight="800" color="#C0577E">
+                      <Text fontSize="12.5px" fontWeight="800" color="var(--ss-pink-ink)">
                         {h.mood.name}
                       </Text>
                       <Text
                         fontSize="11px"
                         fontWeight="600"
-                        color="#A08B9B"
+                        color="var(--ss-ink-3)"
                         style={{ wordBreak: "break-word" }}
                       >
                         {h.note}
@@ -472,7 +472,7 @@ const MoodTracker = () => {
                     <Text
                       fontSize="10px"
                       fontWeight="700"
-                      color="#C2AECF"
+                      color="var(--ss-ink-4)"
                       flexShrink={0}
                       whiteSpace="nowrap"
                     >
@@ -482,8 +482,8 @@ const MoodTracker = () => {
                 ))}
               </Box>
             ) : (
-              <Text textAlign="center" fontSize="12px" color="#C2AECF">
-                No entries today ✨
+              <Text textAlign="center" fontSize="12px" color="var(--ss-ink-4)">
+                No check-ins yet today
               </Text>
             )}
           </Box>

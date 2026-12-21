@@ -1,51 +1,23 @@
-import { Box, Text } from "@chakra-ui/react";
 import type { ReactNode } from "react";
+import PixelIcon, { type PixelIconName } from "./PixelIcon";
 
 interface SectionHeaderProps {
   title: string;
-  /** Right-aligned meta text, e.g. "3 entries · saved to this device" */
+  /** Right-aligned meta text, e.g. "3 entries · saved" */
   meta?: ReactNode;
+  icon?: PixelIconName;
 }
 
-/**
- * The "˚♡ ⋅ ˚ Title ˚♡ ⋅ ˚" page-title row with the dashed divider line,
- * used at the top of every secondary page (Journal, Badges, Friends, Mood, …).
- */
-const SectionHeader = ({ title, meta }: SectionHeaderProps) => {
-  return (
-    <Box
-      display="flex"
-      flexDirection={{ base: "column", md: "row" }}
-      alignItems={{ base: "flex-start", md: "center" }}
-      gap={{ base: "6px", md: "12px" }}
-      mb="20px"
-    >
-      <Text
-        fontFamily="'Jersey 25', cursive"
-        fontSize={{ base: "22px", md: "32px" }}
-        color="#C0577E"
-        letterSpacing="1px"
-        whiteSpace="nowrap"
-      >
-        ˚♡ ⋅ ˚ {title} ˚♡ ⋅ ˚
-      </Text>
-      <Box
-        flex="1"
-        h="6px"
-        borderRadius="3px"
-        display={{ base: "none", md: "block" }}
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(90deg,#FFC2DA 0 13px,transparent 13px 24px)",
-        }}
-      />
-      {meta && (
-        <Box fontSize={{ base: "11px", md: "12px" }} fontWeight="700" color="#B79ACB">
-          {meta}
-        </Box>
-      )}
-    </Box>
-  );
-};
+/** A section sub-heading inside a page: small pixel title + dotted rule + meta. */
+const SectionHeader = ({ title, meta, icon }: SectionHeaderProps) => (
+  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px", margin: "4px 0 16px" }}>
+    {icon && <PixelIcon name={icon} size={24} />}
+    <h2 style={{ margin: 0, fontWeight: 400, fontFamily: "var(--ss-font-display)", fontSize: 26, lineHeight: 1, color: "var(--ss-ink)", letterSpacing: ".4px" }}>
+      {title}
+    </h2>
+    <span aria-hidden style={{ flex: 1, minWidth: 40, height: 4, backgroundImage: "linear-gradient(90deg,var(--ss-line-2) 0 8px,transparent 8px 14px)", backgroundSize: "14px 4px", borderRadius: 2 }} />
+    {meta && <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ss-ink-3)" }}>{meta}</div>}
+  </div>
+);
 
 export default SectionHeader;
